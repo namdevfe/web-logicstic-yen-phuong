@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartE-Logistics - Tối ưu Chi phí</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        function handleLogout() {
+            window.location.href = 'landing.html';
+        }
+
+        // --- NEW LOGIC START ---
+        function runAnalysis() {
+            // DOM Elements
+            const btn = document.getElementById('analyzeBtn');
+            const loading = document.getElementById('loadingSpinner');
+            const emptyState = document.getElementById('emptyState');
+
+            // Sections to toggle
+            const recBoxWrapper = document.getElementById('recBoxWrapper');
+            const chartSection = document.getElementById('chartSection');
+            const metricsSection = document.getElementById('metricsSection');
+
+            // Inputs
+            const area = parseInt(document.getElementById('areaInput').value); // m2
+            const staff = parseInt(document.getElementById('staffInput').value); // Slg
+            const salary = parseInt(document.getElementById('salaryInput').value); // VND
+            const damageRate = parseFloat(document.getElementById('damageInput').value); // %
+
+            // 1. Investment Cost & Tier Logic
+            let investmentCost = 0;
+            let tierName = "";
+            let tierDesc = "";
+            let tierIcon = "";
+            let tierColorText = "";
+
+            if (area < 1000) {
+                // Tier 2: SME
+                investmentCost = 50000000; // 50M
+                tierName = "Tier 2: SMART E-SME";
+                tierDesc = `Công nghệ gợi ý: <b>Cloud WMS + PDA Handheld</b>. Giải pháp này giúp tối ưu ROI dựa trên diện tích ${area}m2.`;
+                tierIcon = "smartphone";
+                tierColorText = "text-blue-400";
+            } else if (area >= 1000 && area <= 5000) {
+                // Tier 1.5: Hybrid
+                investmentCost = 500000000; // 500M
+                tierName = "Tier 1.5: HYBRID AUTOMATION";
+                tierDesc = `Công nghệ gợi ý: <b>Băng tải + WMS</b>. Phù hợp cho kho trung chuyển quy mô ${area}m2.`;
+                tierIcon = "layers";
+                tierColorText = "text-teal-400";
+            } else {
+                // Tier 1: Enterprise
+                investmentCost = 5000000000; // 5B
+                tierName = "Tier 1: SMART ENTERPRISE";
+                tierDesc = `Công nghệ gợi ý: <b>Robot AGV & AS/RS</b>. Tự động hóa hoàn toàn cho diện tích lớn ${area}m2.`;
+                tierIcon = "box";
+                tierColorText = "text-purple-400";
+            }
+
+            // 2. Cost Calculation
+            // Old Cost
+            const oldStaffCost = staff * salary;
+            // Assumption: Avg value per m2 = 500k. Damage is on Value.
+            // Formula: Area * 500,000 * (Rate/100)
+            const oldDamageCost = area * 500000 * (damageRate / 100);
+            const totalOldCost = oldStaffCost + oldDamageCost;
+
+            // New Cost Estimates
+            let staffReduction = 0.3; // 30% Efficiency Gain
+            let damageReduction = 0.9; // 90% Damage Reduction
+
+            if (area > 5000) staffReduction = 0.6; // Higher efficiency for automation
+
+            const newStaffCost = oldStaffCost * (1 - staffReduction);
+            const newDamageCost = oldDamageCost * (1 - damageReduction);
+
+            // SmartE Fee (Software/Maintenance)
+            // Logic: Base 2M + 500d/m2
+            const smartEFee = 2000000 + (area * 500);
+
+            // Rent Cost (Hidden context, roughly 100k/m2, unchanged but shown for structure if needed. 
+            // For this specific chart we might ignore Rent or add it as fixed base. 
+            // Let's keep it simple as per mockup: Staff + Damage + SmartE Fee)
+            const totalNewCost = newStaffCost + newDamageCost + smartEFee;
+
+            const monthlySaving = totalOldCost - totalNewCost;
+            const percentSaving = (monthlySaving / totalOldCost) * 100;
+            const roiMonths = monthlySaving > 0 ? (investmentCost / monthlySaving) : 0;
+
+            // UI Update formatting
+            const formatMoney = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(n)) + " đ";
+            const formatShortMoney = (n) => (n / 1000000).toFixed(0) + "M";
+
+            // 3. Update UI
+            emptyState.classList.add('hidden');
+            loading.classList.remove('hidden');
+            recBoxWrapper.classList.add('hidden');
+            chartSection.classList.add('hidden');
+            metricsSection.classList.add('hidden');
+
+            setTimeout(() => {
+                loading.classList.add('hidden');
+                recBoxWrapper.classList.remove('hidden');
+                chartSection.classList.remove('hidden');
+                metricsSection.classList.remove('hidden');
+
+                // A. Recommendation Box
+                const recBox = document.getElementById('recBox');
+                // Set color theme based on Tier
+                let borderColor = area < 1000 ? 'border-blue-500' : (area > 5000 ? 'border-purple-500' : 'border-teal-500');
+                let bgGradient = area < 1000 ? 'bg-blue-900/40' : (area > 5000 ? 'bg-purple-900/40' : 'bg-teal-900/40');
+
+                recBox.className = `p-6 rounded-xl border flex items-center gap-6 relative overflow-hidden ${borderColor} ${bgGradient}`;
+                recBox.innerHTML = `
+                    <div class="p-4 rounded-full bg-slate-900/50 border border-white/10">
+                        <i data-lucide="${tierIcon}" class="w-8 h-8 ${tierColorText}"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-bold text-lg mb-1">Phát hiện quy mô ${area < 1000 ? 'Nhỏ' : (area > 5000 ? 'Lớn' : 'Vừa')}. Đề xuất giải pháp <span class="${tierColorText}">${tierName}</span></h3>
+                        <p class="text-gray-400 text-sm">${tierDesc}</p>
+                    </div>
+                `;
+                lucide.createIcons(); // Refresh icons
+
+                // B. Metrics
+                document.getElementById('valMonthlySaving').innerText = formatMoney(monthlySaving);
+                document.getElementById('valPercentSaving').innerText = percentSaving.toFixed(1) + "%";
+                document.getElementById('valROI').innerText = roiMonths < 1 ? "< 1" : roiMonths.toFixed(1);
+                document.getElementById('valInvestment').innerText = formatMoney(investmentCost);
+                document.getElementById('valTotalNew').innerText = formatMoney(totalNewCost);
+
+                // C. Charts Vertical Heights
+                // Scale 100% = totalOldCost
+                const hOldDamage = (oldDamageCost / totalOldCost) * 100;
+                const hOldStaff = (oldStaffCost / totalOldCost) * 100;
+
+                const hNewDamage = (newDamageCost / totalOldCost) * 100;
+                const hNewStaff = (newStaffCost / totalOldCost) * 100;
+                const hSmartE = (smartEFee / totalOldCost) * 100;
+
+                document.getElementById('barOldDamage').style.height = hOldDamage + "%";
+                document.getElementById('barOldStaff').style.height = hOldStaff + "%";
+
+                document.getElementById('barNewSmartE').style.height = hSmartE + "%";
+                document.getElementById('barNewStaff').style.height = hNewStaff + "%";
+                // Note: barNewDamage is theoretical/hidden in stacked logic often, but let's show it if needed or just assume it's part of the 'New Cost' stack visually. 
+                // In the mockup 'Chi phí Mới' stack has Green + Blue + Gray?
+                // The logical stack for New is: SmartE (Green) + Staff (Blue) + Rent/Others (Gray/Hidden).
+                // We'll stick to logical implementation.
+
+            }, 800);
+        }
+
+        function updateSliderValue(val) {
+            document.getElementById('areaDisplay').innerText = new Intl.NumberFormat('en-US').format(val) + " m2";
+        }
+        // --- NEW LOGIC END ---
+    </script>
+</head>
+
+<body class="dashboard-body">
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>SmartE-Logistics</h1>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="green-monitor.html" class="nav-item">
+                    <i data-lucide="leaf"></i>
+                    <span>Giám sát Năng lượng</span>
+                </a>
+                <a href="cost.html" class="nav-item active">
+                    <i data-lucide="calculator"></i>
+                    <span>Tối ưu Chi phí</span>
+                </a>
+                <a href="inventory.html" class="nav-item">
+                    <i data-lucide="package"></i>
+                    <span>Kho hàng</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <i data-lucide="settings"></i>
+                    <span>Cấu hình</span>
+                </a>
+            </nav>
+
+            <div class="p-6 border-t border-white/5">
+                <button onclick="handleLogout()" class="btn btn-danger w-full justify-start">
+                    <i data-lucide="log-out"></i>
+                    <span>Đăng xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="text-xs font-black uppercase tracking-[0.3em] text-secondary">
+                    SmartE-Logistics <span class="mx-3 opacity-30">/</span> <span class="text-blue">COST ENGINE</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold shadow-lg">
+                        AD</div>
+                </div>
+            </header>
+
+            <div class="content-scroll">
+                <div class="h-full">
+                    <div class="mb-6">
+                        <h2 class="text-xl font-bold text-orange-400">Cost Engine (TCO Optimization)</h2>
+                        <p class="text-sm text-secondary">AI-Powered Cost Analysis & ROI Prediction</p>
+                    </div>
+
+                    <div class="flex flex-col lg:flex-row h-full gap-6">
+
+                        <!-- Left Column: Inputs -->
+                        <div class="w-full lg:w-1/3 bg-slate-800/20 p-6 rounded-2xl border border-slate-700 h-fit">
+                            <h2 class="text-lg font-bold text-gray-300 mb-6 flex items-center gap-2">
+                                <i data-lucide="calculator" class="w-5 h-5"></i>
+                                Tham số Đầu vào
+                            </h2>
+
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-secondary text-xs font-bold mb-2">Nhân sự kho
+                                        (Người)</label>
+                                    <div class="relative">
+                                        <input id="staffInput" type="number" value="10"
+                                            class="w-full bg-slate-900 border border-slate-600 rounded p-3 text-white font-mono font-bold outline-none focus:border-blue-500">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-secondary text-xs font-bold mb-2">Lương trung bình
+                                        (VNĐ)</label>
+                                    <div class="relative">
+                                        <input id="salaryInput" type="number" value="8000000"
+                                            class="w-full bg-slate-900 border border-slate-600 rounded p-3 text-white font-mono font-bold outline-none focus:border-blue-500">
+                                    </div>
+                                    <div class="text-right text-[10px] text-gray-500 mt-1">8.000.000 đ</div>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <label class="block text-secondary text-xs font-bold">Diện tích kho (m2)</label>
+                                        <span id="areaDisplay" class="text-blue font-bold text-xs">100 m2</span>
+                                    </div>
+                                    <input type="range" id="areaInput" min="100" max="10000" value="100" step="100"
+                                        class="w-full h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer"
+                                        oninput="updateSliderValue(this.value)">
+                                    <div class="flex justify-between text-[10px] text-gray-600 mt-1 font-mono">
+                                        <span>100</span>
+                                        <span>5,000</span>
+                                        <span>10,000</span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-secondary text-xs font-bold mb-2">Tỷ lệ hàng hỏng/tháng
+                                        (%)</label>
+                                    <input id="damageInput" type="number" value="20"
+                                        class="w-full bg-slate-900 border border-slate-600 rounded p-3 text-white font-mono font-bold outline-none focus:border-blue-500">
+                                </div>
+
+                                <button id="analyzeBtn" onclick="runAnalysis()"
+                                    class="w-full btn btn-primary mt-4 py-3 text-sm font-bold shadow-lg shadow-blue-900/20">
+                                    PHÂN TÍCH <i data-lucide="arrow-right" class="w-4 h-4 ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Results -->
+                        <div class="w-full lg:w-2/3 flex flex-col gap-6">
+
+                            <!-- Recommendation Box -->
+                            <!-- Initial State Placeholder for Rec Box -->
+                            <div id="recBoxWrapper" class="hidden animate-fade-in">
+                                <div id="recBox"
+                                    class="p-6 rounded-xl border flex items-center gap-6 relative overflow-hidden">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+
+
+                            <!-- Main Analysis Area -->
+                            <div class="flex flex-col lg:flex-row gap-6 h-full">
+
+                                <!-- Loading Spinner -->
+                                <div id="loadingSpinner"
+                                    class="hidden w-full flex flex-col items-center justify-center text-center py-20 bg-slate-800/20 rounded-xl border border-slate-700">
+                                    <i data-lucide="loader-2" class="w-12 h-12 text-blue-500 animate-spin mb-4"></i>
+                                    <p class="text-blue font-bold animate-pulse text-sm">AI đang tính toán mô hình tối
+                                        ưu...</p>
+                                </div>
+
+                                <!-- Chart Section -->
+                                <div id="chartSection"
+                                    class="hidden w-full lg:w-1/2 bg-slate-800/20 p-6 rounded-xl border border-slate-700 h-full">
+                                    <div class="flex justify-between items-center mb-6">
+                                        <h4 class="text-xs font-bold text-gray-400 uppercase">Cấu trúc Chi phí
+                                            (VNĐ/Tháng)</h4>
+                                        <i data-lucide="info" class="w-4 h-4 text-gray-600 cursor-help"></i>
+                                    </div>
+
+                                    <div class="flex justify-center items-end h-64 gap-16 px-8 relative">
+                                        <!-- Old Cost -->
+                                        <div class="flex flex-col items-center w-24 h-full justify-end relative group">
+                                            <div class="w-full text-center text-[10px] text-gray-500 mb-2">100M</div>
+                                            <!-- Damage (Hidden/Red) -->
+                                            <div id="barOldDamage"
+                                                class="w-full bg-red-600 relative transition-all duration-1000"
+                                                style="height: 0%;"></div>
+                                            <!-- Staff (Blue) -->
+                                            <div id="barOldStaff"
+                                                class="w-full bg-blue-600 relative transition-all duration-1000"
+                                                style="height: 0%;"></div>
+                                            <div class="mt-3 font-bold text-gray-400 text-xs">Chi phí Cũ</div>
+                                        </div>
+
+                                        <!-- New Cost -->
+                                        <div class="flex flex-col items-center w-24 h-full justify-end relative group">
+                                            <!-- Green (SmartE) -->
+                                            <div id="barNewSmartE"
+                                                class="w-full bg-green-500 relative transition-all duration-1000"
+                                                style="height: 0%;"></div>
+                                            <!-- Staff (Blue) -->
+                                            <div id="barNewStaff"
+                                                class="w-full bg-blue-600 relative transition-all duration-1000"
+                                                style="height: 0%;"></div>
+                                            <div class="mt-3 font-bold text-gray-400 text-xs">Chi phí Mới</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Legend -->
+                                    <div
+                                        class="mt-8 flex flex-wrap justify-center gap-4 text-[10px] font-bold text-gray-400">
+                                        <div class="flex items-center gap-2"><span
+                                                class="w-2 h-2 bg-red-600 rounded-sm"></span> Hàng hỏng (Ẩn)</div>
+                                        <div class="flex items-center gap-2"><span
+                                                class="w-2 h-2 bg-blue-600 rounded-sm"></span> Nhân sự</div>
+                                        <div class="flex items-center gap-2"><span
+                                                class="w-2 h-2 bg-green-500 rounded-sm"></span> Phí SmartE</div>
+                                        <div class="flex items-center gap-2"><span
+                                                class="w-2 h-2 bg-gray-600 rounded-sm"></span> Thuê kho</div>
+                                    </div>
+                                </div>
+
+                                <!-- Metrics Section -->
+                                <div id="metricsSection" class="hidden w-full lg:w-1/2 flex flex-col gap-4 h-full">
+
+                                    <!-- Monthly Saving -->
+                                    <div
+                                        class="bg-slate-800/20 p-5 rounded-xl border border-slate-700 relative overflow-hidden">
+                                        <div class="absolute top-0 right-0 w-16 h-16 bg-green-500/10 rounded-bl-full">
+                                        </div>
+                                        <h4 class="text-[10px] font-bold text-gray-400 uppercase mb-2">TIẾT KIỆM HÀNG
+                                            THÁNG</h4>
+                                        <div id="valMonthlySaving" class="text-2xl font-black text-green-500 font-mono">
+                                            0 đ</div>
+                                        <div class="text-[10px] text-green-500/80 mt-1 flex items-center gap-1">
+                                            <i data-lucide="check-circle" class="w-3 h-3"></i> Giảm <span
+                                                id="valPercentSaving">0%</span> so với chi phí cũ
+                                        </div>
+                                    </div>
+
+                                    <!-- ROI -->
+                                    <div class="bg-slate-800/20 p-5 rounded-xl border border-slate-700">
+                                        <h4 class="text-[10px] font-bold text-gray-400 uppercase mb-2">THỜI GIAN HOÀN
+                                            VỐN (ROI)</h4>
+                                        <div class="flex items-baseline gap-2">
+                                            <div id="valROI" class="text-3xl font-black text-yellow-500 font-mono">0
+                                            </div>
+                                            <span class="text-sm font-bold text-yellow-500">Tháng</span>
+                                        </div>
+                                        <div class="text-[10px] text-gray-500 mt-2">Giả định vốn đầu tư ban đầu: <span
+                                                id="valInvestment">0</span> đ</div>
+                                    </div>
+
+                                    <!-- Details Table -->
+                                    <div class="bg-slate-800/20 p-5 rounded-xl border border-slate-700 flex-1">
+                                        <h4 class="text-[10px] font-bold text-gray-400 uppercase mb-4">Chi tiết hiệu quả
+                                        </h4>
+                                        <div class="space-y-3 text-xs">
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-500 text-[10px] font-bold">Năng suất nhân
+                                                    sự</span>
+                                                <span class="text-green-500 font-bold">+30%</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-500 text-[10px] font-bold">Giảm hàng hỏng
+                                                    (FEFO)</span>
+                                                <span class="text-green-500 font-bold">-90%</span>
+                                            </div>
+                                            <div class="h-px bg-slate-700/50 my-2"></div>
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-gray-400 font-bold">Tổng chi phí mới</span>
+                                                <span id="valTotalNew" class="text-white font-mono font-bold">0 đ</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- Initial Empty State -->
+                            <div id="emptyState"
+                                class="w-full h-64 flex flex-col items-center justify-center border border-dashed border-slate-700 rounded-xl bg-slate-800/10">
+                                <i data-lucide="bar-chart-2" class="w-12 h-12 text-slate-600 mb-4 opacity-50"></i>
+                                <p class="text-slate-500 text-sm">Vui lòng nhập tham số & bấm Phân tích</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

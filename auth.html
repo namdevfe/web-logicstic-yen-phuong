@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - SmartE-Logistics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-white h-screen overflow-hidden">
+    <div class="flex h-full">
+        <!-- LEFT: Form Area (40%) -->
+        <div class="w-full lg:w-[40%] h-full bg-white flex flex-col p-8 lg:p-12 overflow-y-auto relative">
+            <!-- Header/Logo -->
+            <div class="flex items-center gap-2 mb-10">
+                <div
+                    class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
+                    E</div>
+                <span class="text-lg font-bold text-slate-900">SmartE-Logistics</span>
+            </div>
+
+            <div class="flex-grow flex flex-col justify-center max-w-md mx-auto w-full">
+                <!-- Tabs -->
+                <div class="flex mb-8 border-b border-slate-200">
+                    <button id="tab-login" onclick="switchTab('login')"
+                        class="pb-3 px-4 text-blue-600 font-bold border-b-2 border-blue-600 transition-colors">
+                        Đăng nhập
+                    </button>
+                    <button id="tab-register" onclick="switchTab('register')"
+                        class="pb-3 px-4 text-slate-500 font-medium hover:text-blue-600 transition-colors">
+                        Đăng ký
+                    </button>
+                </div>
+
+                <!-- FORM: LOGIN -->
+                <div id="form-login" class="animate-fade-in">
+                    <h1 class="text-3xl font-bold text-slate-900 mb-2">Chào mừng trở lại!</h1>
+                    <p class="text-slate-500 mb-8">Nhập thông tin để truy cập Kho hàng số của bạn.</p>
+
+                    <form onsubmit="handleLogin(event)" class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Email doanh nghiệp</label>
+                            <input type="email" placeholder="name@company.com" required
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="block text-sm font-medium text-slate-700">Mật khẩu</label>
+                                <a href="#" class="text-sm text-blue-600 hover:underline">Quên mật khẩu?</a>
+                            </div>
+                            <div class="relative">
+                                <input type="password" placeholder="••••••••" required
+                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                                <button type="button"
+                                    class="absolute right-3 top-3 text-slate-400 hover:text-slate-600">
+                                    <i data-lucide="eye" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center">
+                            <input type="checkbox" id="remember"
+                                class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                            <label for="remember" class="ml-2 text-sm text-slate-600">Ghi nhớ đăng nhập</label>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full bg-[#0A192F] hover:bg-slate-800 text-white font-bold py-3 rounded-lg transition-all shadow-lg shadow-slate-200">
+                            ĐĂNG NHẬP
+                        </button>
+
+                        <div class="relative my-6">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-slate-200"></div>
+                            </div>
+                            <div class="relative flex justify-center text-sm">
+                                <span class="px-2 bg-white text-slate-500">Hoặc tiếp tục với</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button"
+                                class="flex items-center justify-center px-4 py-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">
+                                <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="h-5 w-5 mr-2"
+                                    alt="Google">
+                                <span class="text-sm font-medium text-slate-700">Google</span>
+                            </button>
+                            <button type="button"
+                                class="flex items-center justify-center px-4 py-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Microsoft_logo.svg/2048px-Microsoft_logo.svg.png"
+                                    class="h-5 w-5 mr-2" alt="Microsoft">
+                                <span class="text-sm font-medium text-slate-700">Microsoft</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- FORM: REGISTER -->
+                <div id="form-register" class="hidden animate-fade-in">
+                    <h1 class="text-3xl font-bold text-slate-900 mb-2">Tạo tài khoản mới</h1>
+                    <p class="text-slate-500 mb-6">Tham gia mạng lưới SmartE-Logistics.</p>
+
+                    <form onsubmit="handleRegister(event)" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Họ và tên</label>
+                                <input type="text" placeholder="Nguyễn Văn A" required
+                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Tên Doanh nghiệp</label>
+                                <input type="text" id="company-name" placeholder="ABC Logistics" required
+                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Email công việc</label>
+                            <input type="email" placeholder="name@company.com" required
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Mật khẩu</label>
+                            <input type="password" placeholder="••••••••" required
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                        </div>
+
+                        <!-- CORE LOGIC: SCALE SELECTION -->
+                        <div>
+                            <label class="block text-sm font-bold text-blue-800 mb-1">Quy mô Kho hàng ( Diện
+                                tích)</label>
+                            <select id="warehouse-scale" required
+                                class="w-full px-4 py-3 bg-blue-50 border border-blue-200 text-blue-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all appearance-none">
+                                <option value="" disabled selected>Chọn quy mô phù hợp...</option>
+                                <option value="sme">Dưới 1.000 m² (Mô hình SME)</option>
+                                <option value="hub">1.000 - 5.000 m² (Hub trung chuyển)</option>
+                                <option value="enterprise">Trên 5.000 m² (Enterprise / Robot)</option>
+                            </select>
+                            <p class="text-xs text-slate-500 mt-1 italic">* Hệ thống sẽ tự động cấu hình Dashboard theo
+                                lựa chọn này.</p>
+                        </div>
+
+                        <div class="flex items-start mt-2">
+                            <input type="checkbox" id="terms" required
+                                class="mt-1 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                            <label for="terms" class="ml-2 text-sm text-slate-600">Tôi đồng ý với <a href="#"
+                                    class="text-blue-600 hover:underline">Điều khoản dịch vụ</a> và <a href="#"
+                                    class="text-blue-600 hover:underline">Chính sách bảo mật</a>.</label>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition-all shadow-lg shadow-blue-200 mt-4">
+                            TẠO TÀI KHOẢN MIỄN PHÍ
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <footer class="mt-8 text-center text-xs text-slate-400">
+                &copy; 2025 SmartE-Logistics Platform.
+            </footer>
+        </div>
+
+        <!-- RIGHT: Visual Area (60%) -->
+        <div class="hidden lg:flex w-[60%] bg-[#0A192F] relative overflow-hidden items-center justify-center">
+            <!-- Background Elements -->
+            <div
+                class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')] bg-cover bg-center opacity-20">
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-tr from-[#0A192F] via-[#0A192F]/90 to-transparent"></div>
+
+            <!-- Content -->
+            <div class="relative z-10 max-w-2xl px-12 text-center text-white">
+                <div class="mb-12 relative animate-fade-in delay-100">
+                    <!-- Macbook Mockup (CSS only representation or Image) -->
+                    <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                        alt="Logistics Dashboard Preview"
+                        class="rounded-lg shadow-2xl border-4 border-slate-800 bg-slate-900/50 w-full mb-8 transform hover:scale-105 transition-all duration-700 ease-in-out object-cover aspect-video"
+                        onError="this.style.display='none'; document.getElementById('fallback-text').style.display='block'">
+                    <!-- Fallback if image fails (Using pure CSS Dashboard representation) -->
+                    <div id="fallback-text"
+                        class="hidden text-6xl font-black text-slate-800 opacity-20 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                        SMARTE</div>
+                </div>
+
+                <blockquote class="text-2xl font-light italic leading-relaxed mb-6">
+                    "Tham gia cùng <span class="text-[#57CBCC] font-bold">500+ doanh nghiệp</span> đang tối ưu vận hành
+                    kho vận mỗi ngày với SmartE-Logistics."
+                </blockquote>
+
+                <div class="flex items-center justify-center gap-4">
+                    <div class="flex -space-x-3">
+                        <img class="w-10 h-10 rounded-full border-2 border-[#0A192F]"
+                            src="https://i.pravatar.cc/100?img=1" alt="">
+                        <img class="w-10 h-10 rounded-full border-2 border-[#0A192F]"
+                            src="https://i.pravatar.cc/100?img=2" alt="">
+                        <img class="w-10 h-10 rounded-full border-2 border-[#0A192F]"
+                            src="https://i.pravatar.cc/100?img=3" alt="">
+                        <img class="w-10 h-10 rounded-full border-2 border-[#0A192F]"
+                            src="https://i.pravatar.cc/100?img=4" alt="">
+                    </div>
+                    <div class="text-sm text-slate-400">
+                        Được tin dùng bởi các chuyên gia
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOADING OVERLAY -->
+    <div id="loading-overlay"
+        class="hidden fixed inset-0 z-50 bg-[#0A192F] flex flex-col items-center justify-center animate-fade-in">
+        <div class="w-16 h-16 border-4 border-[#57CBCC] border-t-transparent rounded-full animate-spin mb-6"></div>
+        <h2 class="text-2xl font-bold text-white mb-2">Đang khởi tạo Kho hàng số...</h2>
+        <p class="text-slate-400" id="loading-text">Thiết lập cơ sở dữ liệu riêng biệt</p>
+    </div>
+
+    <!-- WELCOME MODAL (SME) -->
+    <div id="modal-welcome-sme"
+        class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-fade-in">
+        <div class="bg-white w-full max-w-lg rounded-2xl p-8 text-center shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-blue-600"></div>
+            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="package-check" class="w-8 h-8 text-blue-600"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">Chào mừng <span class="company-name text-blue-600">ABC
+                    Logistics</span>!</h2>
+            <p class="text-slate-600 mb-6">
+                Chúng tôi đã thiết lập giao diện <strong>SmartE-SME (Tier 2)</strong> tinh gọn nhất cho bạn.
+                <br>Hãy bắt đầu bằng việc trải nghiệm tính năng "Smart Put-away".
+            </p>
+            <button onclick="localStorage.setItem('isLoggedIn', 'true'); window.location.href='index.html'"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-lg shadow-blue-200 transition-all">
+                TRUY CẬP DASHBOARD NGAY
+            </button>
+        </div>
+    </div>
+
+    <!-- WELCOME MODAL (ENTERPRISE) -->
+    <div id="modal-welcome-enterprise"
+        class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-fade-in">
+        <div
+            class="bg-[#0A192F] w-full max-w-lg rounded-2xl p-8 text-center shadow-2xl relative overflow-hidden border border-slate-700">
+            <div class="absolute top-0 left-0 w-full h-2 bg-[#57CBCC]"></div>
+            <div
+                class="w-16 h-16 bg-[#57CBCC]/20 rounded-full flex items-center justify-center mx-auto mb-6 border border-[#57CBCC]">
+                <i data-lucide="bot" class="w-8 h-8 text-[#57CBCC]"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-2">Chào mừng <span
+                    class="company-name text-[#57CBCC]">Enterprise</span>!</h2>
+            <p class="text-slate-400 mb-6">
+                Giao diện <strong>SmartE-Enterprise (Tier 1)</strong> đã sẵn sàng.
+                <br>Vui lòng kết nối API với hệ thống Robot của bạn để đồng bộ dữ liệu.
+            </p>
+            <button onclick="localStorage.setItem('isLoggedIn', 'true'); window.location.href='index.html'"
+                class="w-full bg-[#57CBCC] hover:bg-[#45a8a9] text-[#0A192F] font-bold py-3 rounded-lg shadow-lg shadow-[#57CBCC]/20 transition-all">
+                VÀO TRUNG TÂM ĐIỀU KHIỂN
+            </button>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function switchTab(tab) {
+            const loginForm = document.getElementById('form-login');
+            const registerForm = document.getElementById('form-register');
+            const loginTab = document.getElementById('tab-login');
+            const registerTab = document.getElementById('tab-register');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+
+                loginTab.classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+                loginTab.classList.remove('text-slate-500');
+
+                registerTab.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+                registerTab.classList.add('text-slate-500');
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+
+                registerTab.classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+                registerTab.classList.remove('text-slate-500');
+
+                loginTab.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+                loginTab.classList.add('text-slate-500');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            // Simulation
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+            btn.innerText = 'Đang xác thực...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                localStorage.setItem('isLoggedIn', 'true');
+                window.location.href = 'index.html?login=success';
+            }, 1000);
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+
+            const scale = document.getElementById('warehouse-scale').value;
+            const companyName = document.getElementById('company-name').value;
+
+            // Show Loading
+            const loading = document.getElementById('loading-overlay');
+            loading.classList.remove('hidden');
+
+            const steps = [
+                "Đang khởi tạo tài khoản...",
+                "Thiết lập cấu hình kho hàng...",
+                "Tối ưu hóa giao diện..."
+            ];
+
+            let stepIndex = 0;
+            const stepInterval = setInterval(() => {
+                if (stepIndex < steps.length) {
+                    document.getElementById('loading-text').innerText = steps[stepIndex];
+                    stepIndex++;
+                }
+            }, 800);
+
+            setTimeout(() => {
+                clearInterval(stepInterval);
+                loading.classList.add('hidden');
+
+                // Set company name in modals
+                document.querySelectorAll('.company-name').forEach(el => el.innerText = companyName);
+
+                if (scale === 'enterprise') {
+                    document.getElementById('modal-welcome-enterprise').classList.remove('hidden');
+                } else {
+                    // SME and Hub default to SME UI for now
+                    document.getElementById('modal-welcome-sme').classList.remove('hidden');
+                }
+            }, 3000); // 3s fake loading
+        }
+    </script>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>

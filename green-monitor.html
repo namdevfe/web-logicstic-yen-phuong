@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartE-Logistics - Giám sát Năng lượng</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        function handleLogout() {
+            window.location.href = 'landing.html';
+        }
+
+        // Counter Animation
+        document.addEventListener('DOMContentLoaded', () => {
+            const counters = document.querySelectorAll('.count-up');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const duration = 2000; // 2 seconds
+                const increment = target / (duration / 16); // 60fps
+
+                let current = 0;
+                const updateCounter = () => {
+                    current += increment;
+                    if (current < target) {
+                        counter.innerText = Math.ceil(current);
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+                updateCounter();
+            });
+        });
+    </script>
+</head>
+
+<body class="dashboard-body">
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>SmartE-Logistics</h1>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="green-monitor.html" class="nav-item active"
+                    style="color: var(--accent-green); background-color: rgba(0, 230, 118, 0.1);">
+                    <i data-lucide="leaf"></i>
+                    <span>Giám sát Năng lượng</span>
+                </a>
+                <a href="cost.html" class="nav-item">
+                    <i data-lucide="calculator"></i>
+                    <span>Tối ưu Chi phí</span>
+                </a>
+                <a href="inventory.html" class="nav-item">
+                    <i data-lucide="package"></i>
+                    <span>Kho hàng</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <i data-lucide="settings"></i>
+                    <span>Cấu hình</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer p-4 border-t border-slate-700" style="border-color: var(--dash-border);">
+                <button onclick="handleLogout()" class="logout-btn btn btn-danger w-full justify-start">
+                    <i data-lucide="log-out"></i>
+                    <span>Đăng xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="text-xs font-black uppercase tracking-[0.3em] text-slate-500">
+                    SmartE-Logistics <span class="mx-3 opacity-30">/</span> <span class="text-neon-green">GREEN
+                        MONITOR</span>
+                </div>
+                <div class="user-profile flex items-center gap-4">
+                    <div class="admin-badge">AD</div>
+                </div>
+            </header>
+
+            <div class="content-scroll p-4 sm:p-6 lg:p-8">
+                <!-- Header Section -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
+                    <div>
+                        <h2 class="text-3xl font-black text-white mb-2 tracking-tight">Giám sát Năng lượng</h2>
+                        <p class="text-slate-400">Theo dõi hiệu quả môi trường & Tiết kiệm năng lượng</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <div
+                            class="bg-green-500/10 border border-green-500/20 px-4 py-2 rounded-xl flex items-center gap-3">
+                            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                            <span class="text-green-400 font-bold text-sm">Hệ thống Solar hoạt động tốt</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Left: Comparison Chart (Glassmorphism) -->
+                    <div
+                        class="bg-slate-900/60 backdrop-blur-md border border-slate-800/50 rounded-3xl p-8 shadow-2xl relative overflow-hidden flex flex-col h-[500px]">
+                        <!-- Glow Effect -->
+                        <div
+                            class="absolute top-0 left-0 w-64 h-64 bg-green-500/10 rounded-full blur-3xl -ml-20 -mt-20 pointer-events-none">
+                        </div>
+
+                        <div class="flex justify-between items-start mb-8 relative z-10">
+                            <div>
+                                <h3 class="text-xl font-bold text-white mb-2 flex items-center gap-2">
+                                    <i data-lucide="bar-chart-2" class="text-green-500 w-5 h-5"></i>
+                                    Hiệu quả Năng lượng
+                                </h3>
+                                <p class="text-sm text-slate-400">SmartE vs Kho truyền thống</p>
+                            </div>
+                            <div class="flex gap-4 text-xs font-bold">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 bg-slate-600 rounded-sm"></div>
+                                    <span class="text-slate-400">Kho thường</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 bg-green-500 rounded-sm shadow-[0_0_10px_rgba(34,197,94,0.5)]">
+                                    </div>
+                                    <span class="text-green-400">SmartE (Tiết kiệm)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chart Area -->
+                        <div class="relative flex-1 w-full flex items-end px-4 pb-4">
+                            <!-- Grid Lines -->
+                            <div
+                                class="absolute inset-x-4 top-0 bottom-4 flex flex-col justify-between text-slate-600 text-[10px] font-mono pointer-events-none">
+                                <div class="border-t border-dashed border-slate-700/30 w-full h-px relative"><span
+                                        class="absolute -top-3 right-0">100%</span></div>
+                                <div class="border-t border-dashed border-slate-700/30 w-full h-px relative"><span
+                                        class="absolute -top-3 right-0">75%</span></div>
+                                <div class="border-t border-dashed border-slate-700/30 w-full h-px relative"><span
+                                        class="absolute -top-3 right-0">50%</span></div>
+                                <div class="border-t border-dashed border-slate-700/30 w-full h-px relative"><span
+                                        class="absolute -top-3 right-0">25%</span></div>
+                                <div class="border-t border-slate-700 w-full h-px relative"><span
+                                        class="absolute -top-3 right-0">0%</span></div>
+                            </div>
+
+                            <!-- SVG Chart -->
+                            <svg class="absolute inset-0 w-full h-full p-4 pointer-events-none"
+                                style="overflow: visible;" preserveAspectRatio="none" viewBox="0 0 600 300">
+                                <!-- Gradient Definition -->
+                                <defs>
+                                    <linearGradient id="greenGradient" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#22c55e" stop-opacity="0.3" />
+                                        <stop offset="100%" stop-color="#22c55e" stop-opacity="0" />
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- Traditional Warehouse (High usage) -->
+                                <path d="M0,280 L100,260 L200,270 L300,250 L400,260 L500,240 L600,250" fill="none"
+                                    stroke="#475569" stroke-width="2" stroke-dasharray="5,5" opacity="0.5" />
+
+                                <!-- SmartE (Efficiency Curve) -->
+                                <path d="M0,280 L100,200 L200,150 L300,120 L400,100 L500,80 L600,60"
+                                    fill="url(#greenGradient)" stroke="#22c55e" stroke-width="4"
+                                    stroke-linecap="round" />
+
+                                <!-- Points -->
+                                <circle cx="300" cy="120" r="5" fill="#22c55e" stroke="#020617" stroke-width="2"
+                                    class="animate-pulse" />
+                                <circle cx="600" cy="60" r="5" fill="#22c55e" stroke="#020617" stroke-width="2" />
+                            </svg>
+
+                            <!-- Highlight Badge -->
+                            <div
+                                class="absolute top-[20%] left-[45%] transform -translate-x-1/2 bg-green-500 text-white px-4 py-2 rounded-xl shadow-xl shadow-green-500/20 animate-bounce">
+                                <span class="font-bold flex items-center gap-1"><i data-lucide="arrow-down"
+                                        class="w-4 h-4"></i> -45% Chi phí</span>
+                            </div>
+                        </div>
+
+                        <!-- X Axis -->
+                        <div
+                            class="flex justify-between px-4 mt-2 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                            <span>Tháng 1</span>
+                            <span>Tháng 3</span>
+                            <span>Tháng 6</span>
+                            <span>Tháng 9</span>
+                            <span>Tháng 12</span>
+                        </div>
+                    </div>
+
+                    <!-- Right: Impact Cards (Grid) -->
+                    <div class="flex flex-col gap-6">
+                        <!-- Card 1: Trees -->
+                        <div
+                            class="flex-1 bg-gradient-to-br from-green-900/40 to-slate-900/60 backdrop-blur-md rounded-3xl border border-green-500/20 p-8 flex items-center justify-between relative overflow-hidden group hover:border-green-500/40 transition-all">
+                            <!-- Background Decoration -->
+                            <div
+                                class="absolute right-0 top-0 w-48 h-48 bg-green-500/10 rounded-full blur-3xl transform translate-x-1/3 -translate-y-1/3 group-hover:bg-green-500/20 transition-all">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <div class="p-2 bg-green-500/10 rounded-lg text-green-400">
+                                        <i data-lucide="leaf" class="w-6 h-6"></i>
+                                    </div>
+                                    <span
+                                        class="text-green-400 font-bold tracking-wider text-xs uppercase">Impact</span>
+                                </div>
+                                <h3 class="text-slate-300 font-medium text-lg mb-1">Tương đương trồng mới</h3>
+                                <div class="text-5xl font-black text-white flex items-baseline gap-2">
+                                    <span
+                                        class="count-up bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-emerald-600"
+                                        data-target="50">0</span>
+                                    <span class="text-xl text-slate-500 font-bold">Cây xanh</span>
+                                </div>
+                            </div>
+
+                            <!-- Animated Icon -->
+                            <div class="relative w-24 h-24 flex items-center justify-center">
+                                <div
+                                    class="absolute inset-0 border-4 border-green-500/20 rounded-full animate-[spin_10s_linear_infinite]">
+                                </div>
+                                <div
+                                    class="absolute inset-2 border-4 border-dashed border-green-500/40 rounded-full animate-[spin_15s_linear_infinite_reverse]">
+                                </div>
+                                <i data-lucide="sprout" class="w-10 h-10 text-green-500 relative z-10"></i>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: CO2 -->
+                        <div
+                            class="flex-1 bg-gradient-to-br from-blue-900/40 to-slate-900/60 backdrop-blur-md rounded-3xl border border-blue-500/20 p-8 flex items-center justify-between relative overflow-hidden group hover:border-blue-500/40 transition-all">
+                            <!-- Background Decoration -->
+                            <div
+                                class="absolute right-0 top-0 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl transform translate-x-1/3 -translate-y-1/3 group-hover:bg-blue-500/20 transition-all">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <div class="p-2 bg-blue-500/10 rounded-lg text-blue-400">
+                                        <i data-lucide="wind" class="w-6 h-6"></i>
+                                    </div>
+                                    <span
+                                        class="text-blue-400 font-bold tracking-wider text-xs uppercase">Reduction</span>
+                                </div>
+                                <h3 class="text-slate-300 font-medium text-lg mb-1">Cắt giảm khí thải</h3>
+                                <div class="text-5xl font-black text-white flex items-baseline gap-2">
+                                    <span
+                                        class="count-up bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-600"
+                                        data-target="1000">0</span>
+                                    <span class="text-xl text-slate-500 font-bold">kg CO2</span>
+                                </div>
+                            </div>
+
+                            <!-- Animated Icon -->
+                            <div class="relative w-24 h-24 flex items-center justify-center">
+                                <div
+                                    class="absolute inset-0 border-4 border-blue-500/20 rounded-full animate-[spin_10s_linear_infinite]">
+                                </div>
+                                <div
+                                    class="absolute inset-2 border-4 border-dashed border-blue-500/40 rounded-full animate-[spin_15s_linear_infinite_reverse]">
+                                </div>
+                                <i data-lucide="cloud-off" class="w-10 h-10 text-blue-500 relative z-10"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Stats Row -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-slate-800/40 rounded-2xl p-6 border border-slate-700/50 flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-500">
+                            <i data-lucide="sun" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="text-slate-400 text-xs font-bold uppercase">Năng lượng mặt trời</div>
+                            <div class="text-xl font-bold text-white">12,500 <span
+                                    class="text-sm text-slate-500">kWh</span></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/40 rounded-2xl p-6 border border-slate-700/50 flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-400">
+                            <i data-lucide="droplets" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="text-slate-400 text-xs font-bold uppercase">Tiết kiệm nước</div>
+                            <div class="text-xl font-bold text-white">450 <span class="text-sm text-slate-500">m³</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/40 rounded-2xl p-6 border border-slate-700/50 flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-purple-500/10 flex items-center justify-center text-purple-400">
+                            <i data-lucide="recycle" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="text-slate-400 text-xs font-bold uppercase">Tái chế rác thải</div>
+                            <div class="text-xl font-bold text-white">85 <span class="text-sm text-slate-500">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

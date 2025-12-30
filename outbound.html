@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xuất Kho - SmartE-Logistics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Roboto+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0A192F;
+            color: #CCD6F6;
+        }
+
+        .font-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        /* Custom scrollbar for this page if needed */
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+
+<body class="overflow-x-hidden">
+    <!-- Unifying Wrapper matches index.html -->
+    <div id="app" class="flex min-h-screen font-sans text-slate-300 animate-fade-in bg-[#0A192F]">
+
+        <!-- Sidebar Container (Rendered by JS) -->
+        <aside class="w-64 flex flex-col border-r border-slate-700 fixed left-0 top-0 h-screen z-30 bg-[#112240]">
+            <div class="p-6 border-b border-slate-700">
+                <h1 class="text-xl font-bold tracking-wider text-center text-[#57CBCC]">SmartE-Logistics</h1>
+            </div>
+            <!-- Navigation will be injected here -->
+            <nav class="flex-1 py-6 px-4 space-y-2" id="sidebar-nav"></nav>
+            <div class="p-4 border-t border-slate-700">
+                <button onclick="app.logout()"
+                    class="w-full flex items-center space-x-3 px-4 py-2 text-red-400 hover:bg-red-900/20 rounded-lg transition-colors">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                    <span>Đăng xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="flex-1 ml-64 flex flex-col min-w-0">
+            <!-- Header -->
+            <header
+                class="h-16 border-b border-slate-700 flex items-center justify-between px-8 sticky top-0 z-20 backdrop-blur-md bg-[#0A192F]/80">
+                <div class="text-sm breadcrumbs text-slate-500">
+                    SmartE-Logistics / <span class="text-white font-medium capitalize">Xuất Kho (Outbound)</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-xs text-right hidden md:block">
+                        <div class="text-white font-bold">Admin User</div>
+                        <div class="text-slate-500">Logistics Manager</div>
+                    </div>
+                    <div
+                        class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-xs">
+                        AU</div>
+                </div>
+            </header>
+
+            <!-- Outbound Specific Content -->
+            <main class="flex-1 p-8 overflow-y-auto">
+                <div class="space-y-6 animate-fade-in pb-10">
+                    <!-- Title & Actions -->
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <h2 class="text-2xl font-bold mb-1 text-white">Quản lý Xuất Kho</h2>
+                            <p class="text-sm text-[#8892B0]">Theo dõi đơn hàng & Tiến độ soạn hàng</p>
+                        </div>
+                        <!-- Amber Accent Button for Primary Action -->
+                        <button onclick="app.openModal('modal-outbound-create')"
+                            class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-sm font-bold flex items-center shadow-lg shadow-amber-500/20 transition-all">
+                            <i data-lucide="plus" class="w-4 h-4 mr-2"></i> Tạo Lệnh Xuất
+                        </button>
+                    </div>
+
+                    <!-- Filter Bar -->
+                    <div
+                        class="p-4 bg-[#112240] rounded-lg border border-slate-800 flex flex-col md:flex-row gap-4 items-center">
+                        <div class="relative flex-1 w-full">
+                            <i data-lucide="search" class="absolute left-3 top-2.5 text-slate-500 w-4 h-4"></i>
+                            <input type="text" id="outbound-search" placeholder="Tìm theo Mã đơn hoặc Khách hàng..."
+                                class="w-full bg-slate-900/50 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+                                oninput="app.applyOutboundFilters()">
+                        </div>
+                        <select id="outbound-filter-status" onchange="app.applyOutboundFilters()"
+                            class="bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-2 text-sm text-slate-300 focus:outline-none focus:border-blue-500 w-full md:w-auto">
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="new">Mới tạo (New)</option>
+                            <option value="picking">Đang soạn (Picking)</option>
+                            <option value="shipped">Đã xuất (Shipped)</option>
+                        </select>
+                        <button
+                            class="px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded border border-slate-600 text-slate-300">
+                            <i data-lucide="filter" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Outbound Data Table -->
+                    <div class="bg-[#112240] rounded-lg border border-slate-800 overflow-hidden shadow-xl">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-900/50 text-xs uppercase text-slate-400 font-medium">
+                                <tr>
+                                    <th class="px-6 py-4">Mã Đơn (SO)</th>
+                                    <th class="px-6 py-4">Khách Hàng</th>
+                                    <th class="px-6 py-4">Tổng SL</th>
+                                    <th class="px-6 py-4 w-1/4">Tiến độ Soạn hàng</th>
+                                    <th class="px-6 py-4">Ngày giao dự kiến</th>
+                                    <th class="px-6 py-4">Trạng thái</th>
+                                    <th class="px-6 py-4 text-right">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="outbound-table-body" class="divide-y divide-slate-800 text-slate-300">
+                                <!-- Example Row 1 -->
+                                <tr class="hover:bg-slate-800/50 transition-colors group">
+                                    <td class="px-6 py-4 font-mono font-bold text-amber-500">SO-2024-001</td>
+                                    <td class="px-6 py-4 font-medium text-white">WinMart Retail</td>
+                                    <td class="px-6 py-4">1,200</td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-2">
+                                            <div class="flex-1 h-2 bg-slate-700 rounded-full overflow-hidden">
+                                                <div class="h-full bg-green-500 w-[80%]"></div>
+                                            </div>
+                                            <span class="text-xs font-mono text-green-400">80%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">25/12/2025</td>
+                                    <td class="px-6 py-4"><span
+                                            class="px-2 py-1 bg-blue-900/30 text-blue-300 border border-blue-500/30 rounded text-xs font-bold">Picking</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        <button class="text-slate-500 hover:text-white transition-colors"><i
+                                                data-lucide="more-horizontal" class="w-5 h-5"></i></button>
+                                    </td>
+                                </tr>
+                                <!-- Example Row 2 -->
+                                <tr class="hover:bg-slate-800/50 transition-colors group">
+                                    <td class="px-6 py-4 font-mono font-bold text-amber-500">SO-2024-002</td>
+                                    <td class="px-6 py-4 font-medium text-white">Circle K</td>
+                                    <td class="px-6 py-4">500</td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-2">
+                                            <div class="flex-1 h-2 bg-slate-700 rounded-full overflow-hidden">
+                                                <div class="h-full bg-slate-600 w-[0%]"></div>
+                                            </div>
+                                            <span class="text-xs font-mono text-slate-500">0%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">26/12/2025</td>
+                                    <td class="px-6 py-4"><span
+                                            class="px-2 py-1 bg-slate-700 text-slate-300 border border-slate-600 rounded text-xs font-bold">New</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        <button class="text-slate-500 hover:text-white transition-colors"><i
+                                                data-lucide="more-horizontal" class="w-5 h-5"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE OUTBOUND -->
+    <div id="modal-outbound-create"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm animate-fade-in">
+        <div class="bg-[#112240] w-full max-w-2xl rounded-xl border border-slate-700 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-[#0d1b33]">
+                <h3 class="text-lg font-bold text-white uppercase tracking-wider">Tạo Lệnh Xuất Kho Mới</h3>
+                <button onclick="app.closeModal('modal-outbound-create')" class="text-slate-400 hover:text-white"><i
+                        data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Khách hàng</label>
+                        <select id="outbound-customer"
+                            class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white focus:border-amber-500">
+                            <option>WinMart Retail</option>
+                            <option>Circle K</option>
+                            <option>Aeon Mall</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Ngày xuất dự kiến</label>
+                        <input type="date"
+                            class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-bold text-white mb-2 flex justify-between">
+                        <span>Danh sách hàng hóa (Picking List)</span>
+                        <span class="text-xs text-amber-500 cursor-pointer hover:underline">+ Thêm dòng</span>
+                    </h4>
+                    <div class="bg-slate-900/50 border border-slate-700 rounded p-4 space-y-4">
+                        <div class="grid grid-cols-12 gap-3 items-end">
+                            <div class="col-span-5">
+                                <label class="block text-[10px] text-slate-500 uppercase mb-1">Tìm SKU / Tên</label>
+                                <input type="text" placeholder="Gõ 'Sữa'..."
+                                    class="w-full bg-slate-800 border-slate-600 rounded pl-3 py-1 text-sm text-white focus:border-amber-500"
+                                    value="Sữa tươi Vinamilk">
+                            </div>
+                            <div class="col-span-3">
+                                <label class="block text-[10px] text-slate-500 uppercase mb-1">SL Xuất</label>
+                                <input type="number"
+                                    class="w-full bg-slate-800 border-slate-600 rounded py-1 px-2 text-sm text-white font-bold text-center"
+                                    value="50">
+                            </div>
+                            <div class="col-span-3">
+                                <label class="block text-[10px] text-slate-500 uppercase mb-1">Đơn vị</label>
+                                <input type="text"
+                                    class="w-full bg-slate-800 border-slate-600 rounded py-1 px-2 text-sm text-slate-400 text-center"
+                                    value="Thùng" disabled>
+                            </div>
+                            <div class="col-span-1 flex justify-center pb-1">
+                                <button class="text-red-500 hover:text-red-400"><i data-lucide="trash-2"
+                                        class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-[#0d1b33] border-t border-slate-700 flex justify-end space-x-3">
+                <button onclick="app.closeModal('modal-outbound-create')"
+                    class="px-4 py-2 text-slate-400 hover:text-white">Hủy</button>
+                <button onclick="app.createOutboundOrder()"
+                    class="px-6 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded shadow-lg flex items-center">
+                    <i data-lucide="printer" class="w-4 h-4 mr-2"></i> Lưu & In Phiếu Soạn
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Logic -->
+    <script src="js/app.js?v=5"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Force active tab to outbound for sidebar rendering
+            app.state.activeTab = 'outbound';
+            app.init();
+        });
+    </script>
+</body>
+
+</html>

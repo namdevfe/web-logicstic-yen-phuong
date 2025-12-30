@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartE-Logistics Dashboard</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Roboto+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0A192F;
+            color: #CCD6F6;
+        }
+
+        .font-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        /* Chart CSS bars implementation */
+        .chart-bar-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 100%;
+            padding-top: 20px;
+        }
+
+        .chart-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 10%;
+        }
+
+        .bar-group {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 250px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .bar {
+            width: 12px;
+            border-radius: 2px 2px 0 0;
+            transition: height 0.3s ease;
+        }
+
+        .bar-inbound {
+            background-color: #57CBCC;
+        }
+
+        .bar-outbound {
+            background-color: #64FFDA;
+        }
+
+        .chart-label {
+            font-size: 10px;
+            color: #8892B0;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body class="overflow-x-hidden">
+
+    <!-- LANDING PAGE SECTION -->
+    <div id="landing-page" class="bg-white text-slate-800 min-h-screen font-sans">
+        <!-- Header -->
+        <header class="fixed w-full bg-white/80 backdrop-blur-md z-50 border-b border-slate-100">
+            <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-blue-600 rounded flex items-center justify-center text-white font-bold">E
+                    </div>
+                    <span class="text-xl font-bold text-slate-900 tracking-tight">SmartE-Logistics</span>
+                </div>
+                <!-- Nav placeholder for desktop -->
+                <nav class="hidden md:flex items-center space-x-8 text-sm font-medium">
+                    <a href="#" class="hover:text-blue-600 transition-colors">Trang chủ</a>
+                    <a href="#services" class="hover:text-blue-600 transition-colors">Giải pháp</a>
+                    <a href="#pricing" class="hover:text-blue-600 transition-colors">Bảng giá</a>
+                    <a href="#footer" class="hover:text-blue-600 transition-colors">Liên hệ</a>
+                </nav>
+                <!-- <button onclick="app.login()"
+                    class="px-6 py-2 bg-blue-600 text-white rounded-full font-bold text-sm hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
+                    ĐĂNG NHẬP / DÙNG THỬ
+                </button> -->
+
+                <a href="auth.html"
+                    class="px-6 py-2 bg-blue-600 text-white rounded-full font-bold text-sm hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
+                    ĐĂNG NHẬP / DÙNG THỬ
+                </a>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="pt-32 pb-20 px-6">
+            <div class="container mx-auto flex flex-col lg:flex-row items-center gap-12">
+                <div class="lg:w-1/2 space-y-6">
+                    <div class="inline-block px-4 py-1.5 bg-blue-50 rounded-full">
+                        <span class="text-blue-600 text-xs font-bold tracking-widest uppercase">"Tinh gọn Vận hành –
+                            Kiến tạo Tương lai Xanh"</span>
+                    </div>
+                    <h1 class="text-5xl lg:text-6xl font-extrabold text-slate-900 leading-tight">
+                        SmartE-Logistics: Biến Kho Hàng Truyền Thống Thành <span class="text-blue-600">Kho Thông
+                            Minh.</span>
+                    </h1>
+                    <p class="text-lg text-slate-600 max-w-lg">
+                        Giải pháp quản trị kho vận 4.0 dành riêng cho doanh nghiệp SME. Tích hợp giám sát năng lượng và
+                        tối ưu dòng tiền.
+                    </p>
+                    <div class="flex space-x-4">
+                        <button onclick="app.login()"
+                            class="px-8 py-4 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 flex items-center shadow-xl shadow-blue-100">
+                            Bắt đầu ngay <i data-lucide="arrow-right" class="ml-2 w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="lg:w-1/2 relative">
+                    <img src="https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&q=80&w=1200"
+                        alt="SmartE-Logistics Hero" class="rounded-2xl shadow-2xl border-8 border-white object-cover">
+                    <!-- Overlay Card -->
+                    <div
+                        class="absolute -bottom-6 -left-6 bg-white p-6 rounded-xl shadow-2xl border border-slate-50 flex items-center space-x-4 animate-bounce">
+                        <div class="p-3 bg-green-100 rounded-full"><i data-lucide="zap"
+                                class="text-green-600 w-6 h-6"></i></div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-400">Tiết kiệm</p>
+                            <p class="text-xl font-bold text-slate-900">45% Điện năng</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vision Section -->
+        <section id="vision" class="py-20 bg-slate-900 text-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16 space-y-4">
+                    <h2
+                        class="text-4xl font-bold bg-gradient-to-r from-blue-400 to-green-400 bg-clip-text text-transparent">
+                        VỀ CHÚNG TÔI</h2>
+                    <p class="text-xl text-slate-400 font-light italic">"Tinh gọn Vận hành – Kiến tạo Tương lai Xanh"
+                    </p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-16 items-start">
+                    <!-- Vision & Mission -->
+                    <div class="space-y-12">
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-3 text-blue-400">
+                                <i data-lucide="target" class="w-8 h-8"></i>
+                                <h3 class="text-2xl font-bold uppercase tracking-tight">Tầm nhìn (Vision)</h3>
+                            </div>
+                            <p class="text-slate-300 text-lg leading-relaxed border-l-4 border-blue-600 pl-6 py-2">
+                                "Trở thành <strong>Hệ sinh thái Quản trị Kho vận số 1 tại Việt Nam vào năm
+                                    2030</strong>, tiên phong trong việc 'Bình dân hóa' các công nghệ Logistics cao cấp.
+                                SmartE-Logistics hướng tới một tương lai nơi mọi doanh nghiệp đều có quyền tiếp cận các
+                                giải pháp <strong>Thông minh, Hiệu quả và Bền vững (Net Zero)</strong>."
+                            </p>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div class="flex items-center space-x-3 text-green-400">
+                                <i data-lucide="rocket" class="w-8 h-8"></i>
+                                <h3 class="text-2xl font-bold uppercase tracking-tight">Sứ mệnh (Mission)</h3>
+                            </div>
+                            <div class="grid gap-4">
+                                <div
+                                    class="bg-slate-800/50 p-6 rounded-xl border border-slate-700 hover:border-blue-500 transition-colors">
+                                    <h4 class="font-bold text-blue-400 mb-2">Với Doanh nghiệp SME (Sứ mệnh Số hóa)</h4>
+                                    <p class="text-sm text-slate-400">Xóa bỏ rào cản về chi phí. Cung cấp công cụ quản
+                                        trị tinh gọn giúp doanh nghiệp nhỏ vận hành chuyên nghiệp.</p>
+                                </div>
+                                <div
+                                    class="bg-slate-800/50 p-6 rounded-xl border border-slate-700 hover:border-blue-500 transition-colors">
+                                    <h4 class="font-bold text-purple-400 mb-2">Với Doanh nghiệp Lớn (Sứ mệnh Tối ưu)
+                                    </h4>
+                                    <p class="text-sm text-slate-400">Cung cấp giải pháp tự động hóa chuyên sâu
+                                        (Robot/AI) để giải quyết bài toán quy mô và tốc độ.</p>
+                                </div>
+                                <div
+                                    class="bg-slate-800/50 p-6 rounded-xl border border-slate-700 hover:border-green-500 transition-colors">
+                                    <h4 class="font-bold text-green-400 mb-2">Với Môi trường (Sứ mệnh Xanh)</h4>
+                                    <p class="text-sm text-slate-400">Thúc đẩy Green Logistics, tích hợp giám sát năng
+                                        lượng và giảm thải Carbon hướng tới Net Zero.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Core Values -->
+                    <div class="space-y-8">
+                        <div class="flex items-center space-x-3 text-yellow-400 mb-8">
+                            <i data-lucide="star" class="w-8 h-8"></i>
+                            <h3 class="text-2xl font-bold uppercase tracking-tight">Giá trị cốt lõi (S.M.A.R.T)</h3>
+                        </div>
+                        <div class="space-y-4">
+                            <!-- S -->
+                            <div
+                                class="flex items-start space-x-4 p-4 rounded-xl bg-slate-800 border border-slate-700/50 hover:bg-slate-800/80 transition-colors">
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-slate-900 flex items-center justify-center text-xl font-black text-blue-400 border border-slate-700 shrink-0">
+                                    S</div>
+                                <div>
+                                    <h5 class="font-bold text-white text-base">Solution-oriented (Hướng giải pháp)</h5>
+                                    <p class="text-sm text-slate-500 mt-1">Chúng tôi bán giải pháp cho vấn đề của bạn,
+                                        không bán phần mềm.</p>
+                                </div>
+                            </div>
+                            <!-- M -->
+                            <div
+                                class="flex items-start space-x-4 p-4 rounded-xl bg-slate-800 border border-slate-700/50 hover:bg-slate-800/80 transition-colors">
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-slate-900 flex items-center justify-center text-xl font-black text-purple-400 border border-slate-700 shrink-0">
+                                    M</div>
+                                <div>
+                                    <h5 class="font-bold text-white text-base">Modern (Tiên phong)</h5>
+                                    <p class="text-sm text-slate-500 mt-1">Luôn cập nhật công nghệ mới nhất (AI, IoT,
+                                        Heatmap).</p>
+                                </div>
+                            </div>
+                            <!-- A -->
+                            <div
+                                class="flex items-start space-x-4 p-4 rounded-xl bg-slate-800 border border-slate-700/50 hover:bg-slate-800/80 transition-colors">
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-slate-900 flex items-center justify-center text-xl font-black text-green-400 border border-slate-700 shrink-0">
+                                    A</div>
+                                <div>
+                                    <h5 class="font-bold text-white text-base">Adaptive (Linh hoạt)</h5>
+                                    <p class="text-sm text-slate-500 mt-1">Linh hoạt tùy biến theo quy mô Tier 1 & Tier
+                                        2.</p>
+                                </div>
+                            </div>
+                            <!-- R -->
+                            <div
+                                class="flex items-start space-x-4 p-4 rounded-xl bg-slate-800 border border-slate-700/50 hover:bg-slate-800/80 transition-colors">
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-slate-900 flex items-center justify-center text-xl font-black text-red-400 border border-slate-700 shrink-0">
+                                    R</div>
+                                <div>
+                                    <h5 class="font-bold text-white text-base">Reliable (Tin cậy)</h5>
+                                    <p class="text-sm text-slate-500 mt-1">Dữ liệu chính xác tuyệt đối 99.9% là điểm tựa
+                                        niềm tin.</p>
+                                </div>
+                            </div>
+                            <!-- T -->
+                            <div
+                                class="flex items-start space-x-4 p-4 rounded-xl bg-slate-800 border border-slate-700/50 hover:bg-slate-800/80 transition-colors">
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-slate-900 flex items-center justify-center text-xl font-black text-yellow-400 border border-slate-700 shrink-0">
+                                    T</div>
+                                <div>
+                                    <h5 class="font-bold text-white text-base">Transparent (Minh bạch)</h5>
+                                    <p class="text-sm text-slate-500 mt-1">Minh bạch chi phí đầu tư và cam kết Net Zero.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section class="py-20 bg-slate-50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-4">Hệ sinh thái dịch vụ</h2>
+                    <p class="text-slate-600">Giải pháp toàn diện cho mọi quy mô doanh nghiệp.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Card 1 -->
+                    <div
+                        class="bg-white p-8 rounded-2xl border border-slate-100 shadow-xl flex flex-col items-center text-center hover:shadow-2xl transition-all">
+                        <div
+                            class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-6">
+                            <i data-lucide="smartphone" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">QUẢN TRỊ KHO SME</h3>
+                        <p class="text-blue-600 text-sm font-bold mb-4 uppercase italic">Tinh gọn - Tiết kiệm - Hiệu quả
+                        </p>
+                        <p class="text-slate-500 text-sm mb-8 leading-relaxed">
+                            Giải pháp WMS trên nền tảng đám mây (Cloud). Thay thế giấy tờ bằng ứng dụng quét mã vạch
+                            trên điện thoại.
+                        </p>
+                        <button onclick="app.login()"
+                            class="mt-auto px-6 py-3 bg-slate-900 text-white rounded-lg text-sm font-bold hover:bg-slate-800 w-full">Xem
+                            chi tiết gói SME</button>
+                    </div>
+                    <!-- Card 2 -->
+                    <div
+                        class="bg-white p-8 rounded-2xl border-2 border-blue-600 shadow-2xl flex flex-col items-center text-center relative overflow-hidden transform md:-translate-y-4">
+                        <div
+                            class="absolute top-4 right-4 bg-blue-600 text-white text-[10px] px-2 py-1 rounded font-bold uppercase">
+                            Công nghệ cao</div>
+                        <div class="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white mb-6">
+                            <i data-lucide="bot" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">KHO TỰ ĐỘNG ROBOT</h3>
+                        <p class="text-blue-600 text-sm font-bold mb-4 uppercase italic">Tốc độ - Chính xác - Quy mô lớn
+                        </p>
+                        <p class="text-slate-500 text-sm mb-8 leading-relaxed">
+                            Hệ thống điều khiển AS/RS và Robot AGV. Tối ưu hóa vận hành cho các Hub phân phối lớn
+                            (>5000m2).
+                        </p>
+                        <button onclick="app.login()"
+                            class="mt-auto px-6 py-3 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 w-full">Xem
+                            công nghệ Robot</button>
+                    </div>
+                    <!-- Card 3 -->
+                    <div
+                        class="bg-white p-8 rounded-2xl border border-slate-100 shadow-xl flex flex-col items-center text-center hover:shadow-2xl transition-all">
+                        <div
+                            class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-green-600 mb-6">
+                            <i data-lucide="line-chart" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">TƯ VẤN CHUYỂN ĐỔI SỐ</h3>
+                        <p class="text-green-600 text-sm font-bold mb-4 uppercase italic">Lộ trình rõ ràng - ROI minh
+                            bạch</p>
+                        <p class="text-slate-500 text-sm mb-8 leading-relaxed">
+                            Dịch vụ tư vấn xây dựng lộ trình nâng cấp kho vận. Phân tích điểm hòa vốn (ROI) và tác động
+                            môi trường.
+                        </p>
+                        <button onclick="app.login()"
+                            class="mt-auto px-6 py-3 bg-slate-900 text-white rounded-lg text-sm font-bold hover:bg-slate-800 w-full">Liên
+                            hệ chuyên gia</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Professional Footer -->
+        <footer class="bg-slate-900 text-white pt-20 pb-10 px-6 border-t border-slate-800">
+            <div class="container mx-auto grid md:grid-cols-4 gap-12 mb-20">
+                <div class="space-y-6">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-blue-600 rounded flex items-center justify-center text-white font-bold">E
+                        </div>
+                        <span class="text-xl font-bold tracking-tight">SmartE-Logistics</span>
+                    </div>
+                    <p class="text-slate-400 text-sm italic font-medium">Powering Green Logistics.</p>
+                    <div class="space-y-3 text-sm text-slate-400">
+                        <div class="flex items-center space-x-2"><i data-lucide="phone"
+                                class="w-4 h-4 text-blue-500"></i> <span>Hotline: 1900 xxxx</span></div>
+                        <div class="flex items-center space-x-2"><i data-lucide="mail"
+                                class="w-4 h-4 text-blue-500"></i> <span>Email: contact@smarte.vn</span></div>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6 text-white uppercase text-xs tracking-widest">Giải pháp</h4>
+                    <ul class="text-slate-400 text-sm space-y-4">
+                        <li class="hover:text-blue-400 transition-colors cursor-pointer">Quản trị kho SME (Tier 2)</li>
+                        <li class="hover:text-blue-400 transition-colors cursor-pointer">Kho tự động Robot (Tier 1)</li>
+                        <li class="hover:text-blue-400 transition-colors cursor-pointer">Tư vấn Chuyển đổi số</li>
+                        <li class="hover:text-blue-400 transition-colors cursor-pointer text-blue-500 font-bold">Công cụ
+                            tính ROI</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6 text-white uppercase text-xs tracking-widest">Tài nguyên</h4>
+                    <ul class="text-slate-400 text-sm space-y-4">
+                        <li class="hover:text-blue-400 transition-colors cursor-pointer">Blog Logistics & ESG</li>
+                        <li class="hover:text-blue-400 transition-colors cursor-pointer">Tài liệu API ERP</li>
+                        <li class="hover:text-blue-400 transition-colors cursor-pointer">Case Study thành công</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6 text-white uppercase text-xs tracking-widest">Pháp lý</h4>
+                    <ul class="text-slate-400 text-sm space-y-4">
+                        <li class="hover:text-blue-400 transition-colors cursor-pointer">Chính sách bảo mật</li>
+                        <li class="hover:text-blue-400 transition-colors cursor-pointer">Điều khoản sử dụng</li>
+                        <li class="flex items-center space-x-2 text-green-500 font-bold">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i> <span>Chứng nhận ISO 27001</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="container mx-auto text-center border-t border-slate-800 pt-8">
+                <p class="text-slate-500 text-xs">
+                    © 2025 SmartE-Logistics Dashboard | Developed by Group 02 From UTE.
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- MAIN APP SECTION -->
+    <div id="app" class="hidden flex min-h-screen font-sans text-slate-300 animate-fade-in bg-[#0A192F]">
+        <!-- Sidebar -->
+        <aside class="w-64 h-screen flex flex-col border-r border-slate-700 fixed left-0 top-0 z-30 bg-[#112240]">
+            <div class="p-6 border-b border-slate-700">
+                <h1 class="text-xl font-bold tracking-wider text-center text-[#57CBCC]">SmartE-Logistics</h1>
+            </div>
+            <nav class="flex-1 py-6 px-4 space-y-2" id="sidebar-nav">
+                <!-- Nav items generated by JS -->
+            </nav>
+            <div class="p-4 border-t border-slate-700">
+                <button onclick="app.logout()"
+                    class="w-full flex items-center space-x-3 px-4 py-2 text-red-400 hover:bg-red-900/20 rounded-lg transition-colors">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                    <span>Đăng xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64 flex flex-col min-w-0">
+            <!-- Header -->
+            <header
+                class="h-16 border-b border-slate-700 flex items-center justify-between px-8 sticky top-0 z-20 backdrop-blur-md bg-[#0A192F]/80">
+                <div class="text-sm breadcrumbs text-slate-500">
+                    SmartE-Logistics / <span id="current-page-title"
+                        class="text-white font-medium capitalize">Dashboard</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-xs text-right hidden md:block">
+                        <div class="text-white font-bold">Admin User</div>
+                        <div class="text-slate-500">Logistics Manager</div>
+                    </div>
+                    <div
+                        class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-xs">
+                        AU</div>
+                </div>
+            </header>
+
+            <!-- Dynamic Content Area -->
+            <main id="main-content" class="flex-1 p-8 overflow-y-auto">
+
+                <!-- SCREEN: DASHBOARD -->
+                <div id="screen-dashboard" class="space-y-6 animate-fade-in">
+                    <div>
+                        <h2 class="text-2xl font-bold mb-1 text-[#CCD6F6]">Dashboard Overview</h2>
+                        <p class="text-sm text-[#8892B0]">Real-time Logistics Monitoring</p>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Card 1 -->
+                        <div class="rounded-lg p-6 shadow-lg border border-slate-800 bg-[#112240]">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="p-2 rounded-full bg-blue-500/10"><i data-lucide="package-check"
+                                        class="text-[#57CBCC] w-6 h-6"></i></div>
+                                <span
+                                    class="flex items-center text-xs px-2 py-1 rounded bg-green-500/10 text-[#64FFDA]"><i
+                                        data-lucide="trending-up" class="mr-1 w-3 h-3"></i> 5%</span>
+                            </div>
+                            <h3 class="text-sm font-medium text-[#8892B0]">Tồn kho thực</h3>
+                            <p class="text-2xl font-bold font-mono mt-1 text-[#CCD6F6]">15,420</p>
+                        </div>
+                        <!-- Card 2 -->
+                        <div class="rounded-lg p-6 shadow-lg border border-slate-800 bg-[#112240]">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="p-2 rounded-full bg-red-500/10"><i data-lucide="clock"
+                                        class="text-[#EF4444] w-6 h-6"></i></div>
+                                <span
+                                    class="flex items-center text-xs px-2 py-1 rounded bg-red-500/10 text-[#EF4444]"><i
+                                        data-lucide="trending-down" class="mr-1 w-3 h-3"></i> 2%</span>
+                            </div>
+                            <h3 class="text-sm font-medium text-[#8892B0]">Đơn chờ xử lý</h3>
+                            <p class="text-2xl font-bold font-mono mt-1 text-[#CCD6F6]">1,240</p>
+                        </div>
+                        <!-- Card 3 -->
+                        <div class="rounded-lg p-6 shadow-lg border border-slate-800 bg-[#112240]">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="p-2 rounded-full bg-green-500/10"><i data-lucide="zap"
+                                        class="text-[#64FFDA] w-6 h-6"></i></div>
+                            </div>
+                            <h3 class="text-sm font-medium text-[#8892B0]">Điện năng tiêu thụ</h3>
+                            <p class="text-2xl font-bold font-mono mt-1 text-[#64FFDA]">450 kWh</p>
+                        </div>
+                        <!-- Card 4 -->
+                        <div
+                            class="rounded-lg p-6 shadow-lg border border-slate-800 bg-[#112240] relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-full h-1 bg-red-500 animate-pulse"></div>
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="p-2 rounded-full bg-red-500/10 animate-pulse"><i
+                                        data-lucide="alert-triangle" class="text-[#EF4444] w-6 h-6"></i></div>
+                            </div>
+                            <h3 class="text-sm font-medium text-[#8892B0]">Cảnh báo FEFO</h3>
+                            <p class="text-2xl font-bold font-mono mt-1 text-red-500">12 Lô</p>
+                        </div>
+                    </div>
+
+                    <!-- Main Chart Area (HTML/CSS Implementation) -->
+                    <div class="rounded-lg p-6 shadow-lg border border-slate-800 bg-[#112240]">
+                        <h3 class="text-lg font-bold mb-6 text-[#CCD6F6]">Lưu lượng Hàng hóa (Traffic Flow)</h3>
+                        <div class="flex flex-col h-[300px]">
+                            <!-- Chart Controls -->
+                            <div class="flex justify-between items-center mb-4">
+                                <div class="flex space-x-2">
+                                    <button id="btn-chart-hour" onclick="app.setChartPeriod('hour')"
+                                        class="px-3 py-1 rounded bg-slate-800 text-xs text-white hover:bg-slate-700 transition-colors border border-slate-700">Theo
+                                        Giờ</button>
+                                    <button id="btn-chart-week" onclick="app.setChartPeriod('week')"
+                                        class="px-3 py-1 rounded bg-slate-800 text-xs text-slate-400 hover:bg-slate-700 transition-colors border border-transparent">Theo
+                                        Tuần</button>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-xs text-slate-400 mr-2">Chế độ xem:</span>
+                                    <label class="flex items-center space-x-2 cursor-pointer group">
+                                        <div
+                                            class="relative inline-block w-10 h-5 align-middle select-none transition duration-200 ease-in">
+                                            <input type="checkbox" id="toggle-abc"
+                                                class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-slate-400 border-4 appearance-none cursor-pointer border-slate-900 transition-transform duration-200 ease-in-out" />
+                                            <label for="toggle-abc"
+                                                class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-800 cursor-pointer border border-slate-700"></label>
+                                        </div>
+                                        <span
+                                            class="text-xs font-bold text-slate-400 group-hover:text-white transition-colors">Phân
+                                            tích ABC</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- CSS Bar Chart -->
+                            <div
+                                class="flex-1 w-full relative pt-4 chart-bar-container border-l border-b border-slate-700/50 pl-2 pb-2">
+                                <!-- Y Axis Labels -->
+                                <div
+                                    class="absolute -left-8 bottom-0 flex flex-col justify-between h-full text-[10px] text-slate-500 py-1">
+                                    <span>200</span>
+                                    <span>150</span>
+                                    <span>100</span>
+                                    <span>50</span>
+                                    <span>0</span>
+                                </div>
+
+                                <!-- Grid Lines -->
+                                <div class="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                                    <div class="w-full h-px bg-slate-800/50 border-t border-dashed border-slate-700/30">
+                                    </div>
+                                    <div class="w-full h-px bg-slate-800/50 border-t border-dashed border-slate-700/30">
+                                    </div>
+                                    <div class="w-full h-px bg-slate-800/50 border-t border-dashed border-slate-700/30">
+                                    </div>
+                                    <div class="w-full h-px bg-slate-800/50 border-t border-dashed border-slate-700/30">
+                                    </div>
+                                    <div class="w-full h-px bg-slate-800/50"></div>
+                                </div>
+
+                                <!-- Bars Container -->
+                                <div class="bar-group z-10 w-full h-full flex justify-between items-end px-2 gap-2"
+                                    id="traffic-chart-bars">
+                                    <!-- Bars will be generated by JS -->
+                                    <div
+                                        class="flex items-center justify-center h-full w-full text-slate-500 text-xs animate-pulse">
+                                        Đang tải dữ liệu biểu đồ...
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Legend -->
+                            <div id="abc-legend"
+                                class="hidden mt-4 flex justify-center space-x-6 text-[10px] animate-fade-in">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-green-500 rounded-sm mr-2"></div> <span
+                                        class="text-slate-300">Nhóm A (Cao trào) - 80% SL</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-yellow-500 rounded-sm mr-2"></div> <span
+                                        class="text-slate-300">Nhóm B (Trung bình) - 15% SL</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-red-500 rounded-sm mr-2"></div> <span
+                                        class="text-slate-300">Nhóm C (Thấp) - 5% SL</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alert Box -->
+                    <div class="p-4 bg-red-900/20 border border-red-900/50 rounded-lg flex items-start space-x-3">
+                        <i data-lucide="alert-triangle" class="text-red-500 w-5 h-5 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-red-500 text-sm">Cảnh báo FEFO</h4>
+                            <p class="text-slate-400 text-sm mt-1">
+                                Lô hàng <span class="font-mono text-white">#VNM-milk-001</span> tại vị trí A-05 chỉ
+                                còn
+                                15 ngày sử dụng. Hệ thống đã khóa lệnh nhập mới.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OTHER SCREENS PLACEHOLDER -->
+                <!-- SCREEN: GREEN MONITOR -->
+                <div id="screen-green" class="hidden space-y-6 animate-fade-in">
+                    <!-- Header -->
+                    <div>
+                        <h2 class="text-2xl font-bold mb-1 text-[#CCD6F6]">Giám sát Năng lượng</h2>
+                        <p class="text-sm text-[#8892B0]">Energy Surveillance & Sustainability Tracking</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Left Col: Chart -->
+                        <div class="lg:col-span-2 rounded-lg p-6 shadow-lg border border-slate-800 bg-[#112240]">
+                            <h3 class="text-lg font-bold mb-6 flex items-center text-[#CCD6F6]">
+                                <i data-lucide="zap" class="mr-2 text-[#FFD700] w-5 h-5"></i>
+                                So sánh Tiêu thụ Năng lượng (kWh)
+                            </h3>
+                            <div class="h-[350px] w-full relative">
+                                <!-- Static SVG Area Chart Representation -->
+                                <svg viewBox="0 0 800 350" class="w-full h-full text-slate-500 overflow-visible">
+                                    <defs>
+                                        <linearGradient id="gradientGreen" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#64FFDA" stop-opacity="0.3" />
+                                            <stop offset="100%" stop-color="#64FFDA" stop-opacity="0" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Grid lines -->
+                                    <line x1="0" y1="0" x2="800" y2="0" stroke="#233554" stroke-dasharray="4" />
+                                    <line x1="0" y1="87.5" x2="800" y2="87.5" stroke="#233554" stroke-dasharray="4" />
+                                    <line x1="0" y1="175" x2="800" y2="175" stroke="#233554" stroke-dasharray="4" />
+                                    <line x1="0" y1="262.5" x2="800" y2="262.5" stroke="#233554" stroke-dasharray="4" />
+
+                                    <!-- Area Standard (Gray) -->
+                                    <path d="M0,80 Q100,100 200,60 T400,70 T600,90 T800,70" fill="none" stroke="#8892B0"
+                                        stroke-width="1" stroke-dasharray="5,5" opacity="0.5" />
+
+                                    <!-- Area SmartE (Green) - Filled -->
+                                    <path d="M0,200 Q100,220 200,210 T400,230 T600,200 T800,210 V350 H0 Z"
+                                        fill="url(#gradientGreen)" stroke="none" />
+                                    <!-- Area SmartE (Green) - Stroke -->
+                                    <path d="M0,200 Q100,220 200,210 T400,230 T600,200 T800,210" fill="none"
+                                        stroke="#64FFDA" stroke-width="3" />
+
+                                    <!-- Point Highlight at Thg 2 (approx x=150) -->
+                                    <circle cx="150" cy="215" r="5" fill="#112240" stroke="#64FFDA" stroke-width="2" />
+                                    <line x1="150" y1="215" x2="150" y2="350" stroke="#64FFDA" stroke-width="1"
+                                        stroke-dasharray="2" opacity="0.5" />
+
+                                    <!-- Labels X-Axis -->
+                                    <text x="0" y="370" fill="#8892B0" font-size="12">Thg 1</text>
+                                    <text x="150" y="370" fill="#64FFDA" font-weight="bold" font-size="12">Thg 2</text>
+                                    <text x="300" y="370" fill="#8892B0" font-size="12">Thg 3</text>
+                                    <text x="450" y="370" fill="#8892B0" font-size="12">Thg 4</text>
+                                    <text x="600" y="370" fill="#8892B0" font-size="12">Thg 5</text>
+                                    <text x="750" y="370" fill="#8892B0" font-size="12">Thg 6</text>
+                                </svg>
+
+                                <!-- Custom Tooltip Overlay -->
+                                <div
+                                    class="absolute top-[120px] left-[100px] bg-[#0A192F]/90 border border-slate-700 p-3 rounded-lg shadow-xl text-xs z-10 backdrop-blur-sm">
+                                    <div class="font-bold text-slate-300 mb-1">Thg 2</div>
+                                    <div class="flex justify-between space-x-4 text-slate-500 mb-1">
+                                        <span>Kho thường:</span>
+                                        <span class="font-mono text-white">888</span>
+                                    </div>
+                                    <div class="flex justify-between space-x-4 text-[#64FFDA]">
+                                        <span>SmartE System:</span>
+                                        <span class="font-mono font-bold">467</span>
+                                    </div>
+                                </div>
+
+                                <!-- Floating Badge -->
+                                <div
+                                    class="absolute top-1/4 right-1/4 bg-green-500/20 backdrop-blur-sm border border-green-500/50 px-3 py-2 rounded-lg text-xs md:text-sm font-bold text-green-300 animate-bounce">
+                                    Tiết kiệm ~45%
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Col: Impact Counters -->
+                        <div class="space-y-6">
+                            <div
+                                class="rounded-lg p-6 shadow-lg border border-slate-800 h-full flex flex-col justify-center items-center text-center bg-[#112240]">
+                                <div class="p-4 bg-green-900/20 rounded-full mb-4">
+                                    <i data-lucide="leaf" class="text-[#64FFDA] w-12 h-12"></i>
+                                </div>
+                                <h3 class="text-sm uppercase tracking-wider mb-2 text-[#8892B0]">Cây xanh tương
+                                    đương
+                                </h3>
+                                <div class="text-5xl font-bold font-mono mb-2 text-[#64FFDA]" id="tree-counter">
+                                    0
+                                </div>
+                                <p class="text-xs text-slate-500">Cây trưởng thành hấp thụ / năm</p>
+                            </div>
+
+                            <div
+                                class="rounded-lg p-6 shadow-lg border border-slate-800 h-full flex flex-col justify-center items-center text-center bg-[#112240]">
+                                <div class="p-4 bg-blue-900/20 rounded-full mb-4">
+                                    <i data-lucide="wind" class="text-[#57CBCC] w-12 h-12"></i>
+                                </div>
+                                <h3 class="text-sm uppercase tracking-wider mb-2 text-[#8892B0]">CO2 Cắt giảm</h3>
+                                <div class="text-5xl font-bold font-mono mb-2 text-[#57CBCC]">
+                                    1,000 <span class="text-lg">kg</span>
+                                </div>
+                                <p class="text-xs text-slate-500">Dựa trên hiệu suất tiết kiệm điện</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                        <div class="p-4 rounded-lg bg-slate-900/50 border border-slate-800">
+                            <h4 class="text-sm font-bold text-slate-400 mb-2">Công thức quy đổi</h4>
+                            <ul class="text-sm space-y-1 text-slate-500">
+                                <li>• 1 kWh tiết kiệm ≈ 0.7 kg CO2 cắt giảm</li>
+                                <li>• 20 kg CO2 ≈ 1 Cây xanh trưởng thành hấp thụ/năm</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <!-- SCREEN: COST ENGINE -->
+                <div id="screen-cost" class="hidden space-y-6 animate-fade-in pb-10">
+                    <!-- Header -->
+                    <div>
+                        <h2 class="text-2xl font-bold mb-1 text-[#FFD700]">Cost Engine (TCO Optimization)</h2>
+                        <p class="text-sm text-[#8892B0]">AI-Powered Cost Analysis & ROI Prediction</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Input Section -->
+                        <div class="lg:col-span-4 rounded-lg p-6 shadow-lg border border-slate-800 bg-[#112240] h-fit">
+                            <h3 class="text-lg font-bold mb-6 flex items-center text-white">
+                                <i data-lucide="calculator" class="mr-2 w-5 h-5"></i>
+                                Tham số Đầu vào
+                            </h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1">Nhân sự kho</label>
+                                    <input type="number" value="10" id="cost-input-staff"
+                                        class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1">Diện tích kho
+                                        (m2)</label>
+                                    <input type="range" min="100" max="10000" step="100" value="1500"
+                                        id="cost-input-area"
+                                        oninput="document.getElementById('area-value').textContent = parseInt(this.value).toLocaleString('en-US') + ' m2'"
+                                        class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                                    <div class="text-right text-xs text-green-400 font-bold mt-1" id="area-value">1,500
+                                        m2</div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1">Lương trung bình
+                                        (VNĐ)</label>
+                                    <input type="number" value="8000000" id="cost-input-salary"
+                                        class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1">Tỷ lệ hỏng/tháng
+                                        (%)</label>
+                                    <input type="number" value="5" id="cost-input-damage"
+                                        class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white">
+                                </div>
+                                <button onclick="app.analyzeCost()"
+                                    class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg flex justify-center items-center transition-all">
+                                    PHÂN TÍCH
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Result Section -->
+                        <div class="lg:col-span-8 space-y-6 relative">
+                            <!-- Loading Overlay -->
+                            <div id="cost-loading"
+                                class="hidden absolute inset-0 bg-[#0A192F]/80 z-10 flex items-center justify-center rounded-lg backdrop-blur-sm">
+                                <div class="flex flex-col items-center">
+                                    <div
+                                        class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4">
+                                    </div>
+                                    <span class="text-blue-400 font-mono animate-pulse">AI Analysis Processing...</span>
+                                </div>
+                            </div>
+
+                            <!-- Banner -->
+                            <div id="recommendation-box"
+                                class="bg-blue-900/20 border border-blue-500/50 rounded-lg p-4 flex items-start space-x-4 transition-all duration-500">
+                                <div class="p-3 bg-blue-500/20 rounded-full shrink-0">
+                                    <i data-lucide="layers" class="text-blue-400 w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-lg font-bold text-white mb-1" id="rec-title">
+                                        Đề xuất giải pháp <span class="text-blue-400">Tier 1.5: HYBRID</span>
+                                    </h4>
+                                    <p class="text-sm text-slate-400" id="rec-desc">
+                                        Công nghệ: <span class="text-white font-medium">WMS + Conveyor</span>. Tối ưu
+                                        ROI cho kho 1,500m2.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- ROI Cards -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div
+                                    class="bg-[#112240] rounded-lg p-5 border border-green-500/30 relative overflow-hidden">
+                                    <h5 class="text-sm text-slate-400 uppercase tracking-wider">Tiết kiệm hàng tháng
+                                    </h5>
+                                    <div class="text-3xl font-bold font-mono text-green-400 mt-2" id="kpi-savings">
+                                        85,000,000 đ
+                                    </div>
+                                    <div class="mt-2 text-xs text-green-600 flex items-center">
+                                        <i data-lucide="check-circle" class="mr-1 w-3 h-3"></i>
+                                        Giảm 35% chi phí vận hành
+                                    </div>
+                                </div>
+                                <div class="bg-[#112240] rounded-lg p-5 border border-yellow-500/30">
+                                    <h5 class="text-sm text-slate-400 uppercase tracking-wider">Thời gian hoàn vốn
+                                        (ROI)
+                                    </h5>
+                                    <div class="text-3xl font-bold font-mono text-yellow-400 mt-2" id="kpi-roi">
+                                        3.6 Tháng
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-2">Vốn đầu tư: 550M VNĐ</p>
+                                </div>
+                            </div>
+
+                            <!-- Comparison Table (Replacing Chart) -->
+                            <div class="bg-[#112240] rounded-lg p-6 border border-slate-800">
+                                <h4 class="text-sm font-bold text-slate-400 mb-4">So sánh Chi phí (VNĐ/Tháng)</h4>
+                                <div class="w-full space-y-4">
+                                    <!-- Old Cost -->
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <span class="text-slate-400">Mô hình Cũ</span>
+                                            <span class="text-white">240,000,000 đ</span>
+                                        </div>
+                                        <div class="w-full bg-slate-800 rounded-full h-4 overflow-hidden flex">
+                                            <div class="bg-blue-500 w-[60%]"></div>
+                                            <div class="bg-red-500 w-[40%]"></div>
+                                        </div>
+                                        <div class="flex space-x-4 mt-1 text-[10px] text-slate-500">
+                                            <span class="flex items-center">
+                                                <div class="w-2 h-2 bg-blue-500 rounded-full mr-1"></div> Lương nhân
+                                                sự
+                                            </span>
+                                            <span class="flex items-center">
+                                                <div class="w-2 h-2 bg-red-500 rounded-full mr-1"></div> Hàng
+                                                hỏng/Thất
+                                                thoát
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- New Cost -->
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <span class="text-green-400 font-bold">SmartE Model</span>
+                                            <span class="text-green-400 font-bold">155,000,000 đ</span>
+                                        </div>
+                                        <div class="w-full bg-slate-800 rounded-full h-4 overflow-hidden flex">
+                                            <div class="bg-blue-500 w-[40%]"></div> <!-- Reduced Labor -->
+                                            <div class="bg-red-500 w-[5%]"></div> <!-- Reduced Waste -->
+                                            <div class="bg-green-500 w-[20%]"></div> <!-- Software Fee -->
+                                        </div>
+                                        <div class="flex space-x-4 mt-1 text-[10px] text-slate-500">
+                                            <span class="flex items-center">
+                                                <div class="w-2 h-2 bg-green-500 rounded-full mr-1"></div> Phí
+                                                SmartE
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- SCREEN: INVENTORY -->
+                <div id="screen-inventory" class="hidden space-y-6 animate-fade-in pb-10">
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <h2 class="text-2xl font-bold mb-1 text-[#CCD6F6]">Kho hàng (Inventory)</h2>
+                            <p class="text-sm text-[#8892B0]">Quản lý tồn kho & FEFO</p>
+                        </div>
+                        <button onclick="app.openModal('modal-inbound')"
+                            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold flex items-center shadow-lg shadow-blue-500/20 transition-all">
+                            <i data-lucide="plus" class="w-4 h-4 mr-2"></i> Nhập kho mới
+                        </button>
+                    </div>
+
+                    <!-- Filter Bar -->
+                    <div
+                        class="p-4 bg-[#112240] rounded-lg border border-slate-800 flex flex-col md:flex-row gap-4 items-center">
+                        <div class="relative flex-1 w-full">
+                            <i data-lucide="search" class="absolute left-3 top-2.5 text-slate-500 w-4 h-4"></i>
+                            <input type="text" id="inventory-search" placeholder="Tìm theo tên hoặc SKU..."
+                                class="w-full bg-slate-900/50 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500">
+                        </div>
+                        <select id="inventory-filter-category"
+                            class="bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-2 text-sm text-slate-300 focus:outline-none focus:border-blue-500 w-full md:w-auto">
+                            <option value="all">Tất cả danh mục</option>
+                            <option value="FMCG">FMCG (Tiêu dùng)</option>
+                            <option value="Electronics">Electronics (Điện tử)</option>
+                            <option value="Fashion">Fashion (Thời trang)</option>
+                        </select>
+                        <select id="inventory-filter-status"
+                            class="bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-2 text-sm text-slate-300 focus:outline-none focus:border-blue-500 w-full md:w-auto">
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="danger">Cảnh báo / Sắp hết hạn</option>
+                            <option value="safe">An toàn</option>
+                        </select>
+                    </div>
+
+                    <!-- Content Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Left: Data Table -->
+                        <div class="lg:col-span-3 bg-[#112240] rounded-lg border border-slate-800 overflow-hidden">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-900/50 text-xs uppercase text-slate-400 font-medium">
+                                    <tr>
+                                        <th class="px-6 py-4">Mã SKU / Tên hàng</th>
+                                        <th class="px-6 py-4">Ngành hàng</th>
+                                        <th class="px-6 py-4">Chiến lược</th>
+                                        <th class="px-6 py-4">Số lượng</th>
+                                        <th class="px-6 py-4">Trạng thái Date / Lưu kho</th>
+                                        <th class="px-6 py-4 text-right">Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventory-table-body" class="divide-y divide-slate-800 text-slate-300">
+                                    <!-- Dynamic Content from JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Warehouse Visualization Section (Heatmap & AS/RS) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                        <!-- ABC Analysis Card (SME Feature) -->
+                        <div
+                            class="bg-[#112240] rounded-lg p-6 border border-slate-700 shadow-lg relative overflow-hidden group hover:border-[#57CBCC] transition-colors duration-300">
+                            <div class="flex justify-between items-start mb-6 z-10 relative">
+                                <div>
+                                    <h3 class="text-lg font-bold text-white flex items-center">
+                                        <i data-lucide="pie-chart" class="w-4 h-4 mr-2 text-[#57CBCC]"></i>
+                                        <span id="heatmap-title">PHÂN TÍCH ABC</span>
+                                    </h3>
+                                    <p class="text-xs text-slate-400 mt-1" id="heatmap-desc">Tối ưu vị trí theo tần suất
+                                        xuất hàng</p>
+                                </div>
+                                <div class="flex flex-col items-end gap-2">
+                                    <span
+                                        class="bg-blue-900/30 text-blue-300 text-[10px] px-2 py-1 rounded border border-blue-800">SME
+                                        Optimized</span>
+                                    <!-- View Toggle -->
+                                    <div class="flex bg-[#0A192F] rounded p-0.5 border border-slate-700">
+                                        <button onclick="app.switchMapView('ABC')" id="btn-view-abc"
+                                            class="px-2 py-1 text-[10px] font-bold rounded bg-[#57CBCC] text-[#0A192F] transition-all">ABC</button>
+                                        <button onclick="app.switchMapView('FEFO')" id="btn-view-fefo"
+                                            class="px-2 py-1 text-[10px] font-bold rounded text-slate-400 hover:text-white transition-all">FEFO</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col md:flex-row items-center gap-6">
+                                <!-- Chart Area -->
+                                <div class="relative w-40 h-40 flex-shrink-0">
+                                    <svg viewBox="0 0 36 36" class="w-full h-full transform -rotate-90">
+                                        <!-- Ring C (Gray - 50%) -->
+                                        <path class="text-slate-700"
+                                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            fill="none" stroke="currentColor" stroke-width="3.8"
+                                            stroke-dasharray="100, 100" />
+                                        <!-- Ring B (Yellow - 30%) -->
+                                        <path class="text-yellow-500"
+                                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            fill="none" stroke="currentColor" stroke-width="3.8"
+                                            stroke-dasharray="50, 100" />
+                                        <!-- Ring A (Green - 20%) -->
+                                        <path class="text-[#57CBCC]"
+                                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            fill="none" stroke="currentColor" stroke-width="3.8"
+                                            stroke-dasharray="20, 100" />
+                                    </svg>
+                                    <div class="absolute inset-0 flex items-center justify-center flex-col">
+                                        <span class="text-2xl font-bold text-white">ABC</span>
+                                        <span class="text-[10px] text-slate-400">Class</span>
+                                    </div>
+                                </div>
+
+                                <!-- Legend / Insights -->
+                                <div class="flex-1 w-full space-y-3">
+                                    <div
+                                        class="flex items-center justify-between p-2 bg-slate-800/50 rounded border border-slate-700/50">
+                                        <div class="flex items-center">
+                                            <div class="w-2 h-2 rounded-full bg-[#57CBCC] mr-2"></div>
+                                            <span class="text-xs text-slate-300">Nhóm A (Fast)</span>
+                                        </div>
+                                        <span class="text-xs font-mono text-[#57CBCC]">20% mã</span>
+                                    </div>
+                                    <div
+                                        class="flex items-center justify-between p-2 bg-slate-800/50 rounded border border-slate-700/50">
+                                        <div class="flex items-center">
+                                            <div class="w-2 h-2 rounded-full bg-yellow-500 mr-2"></div>
+                                            <span class="text-xs text-slate-300">Nhóm B (Medium)</span>
+                                        </div>
+                                        <span class="text-xs font-mono text-yellow-500">30% mã</span>
+                                    </div>
+                                    <div
+                                        class="flex items-center justify-between p-2 bg-slate-800/50 rounded border border-slate-700/50">
+                                        <div class="flex items-center">
+                                            <div class="w-2 h-2 rounded-full bg-slate-500 mr-2"></div>
+                                            <span class="text-xs text-slate-300">Nhóm C (Slow)</span>
+                                        </div>
+                                        <span class="text-xs font-mono text-slate-400">50% mã</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- AI Suggestion Box -->
+                            <div
+                                class="mt-4 p-3 bg-blue-900/20 border border-blue-500/30 rounded flex items-start space-x-3">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-yellow-400 mt-0.5 flex-shrink-0"></i>
+                                <div>
+                                    <h4 class="text-xs font-bold text-blue-200">AI Insight</h4>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Mã <span
+                                            class="text-white font-mono">VNM-01</span> thuộc nhóm A. Hãy di chuyển ra
+                                        <span class="text-[#57CBCC] underline cursor-pointer">Khu vực Gần cửa</span> để
+                                        soạn hàng nhanh hơn.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AS/RS Rack Distribution -->
+                        <div class="bg-[#112240] rounded-lg p-6 border border-slate-800">
+                            <h3 class="text-sm font-bold text-white mb-4 flex items-center">
+                                <i data-lucide="layers" class="w-4 h-4 mr-2 text-purple-400"></i> PHÂN PHỐI KỆ AS/RS
+                            </h3>
+                            <p class="text-xs text-slate-500 italic mb-4">Mô phỏng mật độ hàng hóa theo chiều cao
+                                (A/B/C/D E).</p>
+
+                            <!-- Visualization -->
+                            <div class="flex items-end justify-between h-48 px-4 border-b border-slate-700 relative">
+                                <!-- Rack 1 -->
+                                <div class="w-12 bg-slate-800 rounded-t relative group flex flex-col justify-end">
+                                    <div
+                                        class="w-full h-[80%] bg-blue-900/50 border-t border-blue-500 mx-auto relative cursor-pointer hover:bg-blue-800 transition-colors">
+                                    </div>
+                                    <div class="absolute -bottom-6 w-full text-center text-xs text-slate-500">Rack A
+                                    </div>
+                                    <div
+                                        class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-900 text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 border border-slate-700">
+                                        80% Full</div>
+                                </div>
+                                <!-- Rack 2 -->
+                                <div class="w-12 bg-slate-800 rounded-t relative group flex flex-col justify-end">
+                                    <div
+                                        class="w-full h-[40%] bg-green-900/50 border-t border-green-500 mx-auto relative cursor-pointer hover:bg-green-800 transition-colors">
+                                    </div>
+                                    <div class="absolute -bottom-6 w-full text-center text-xs text-slate-500">Rack B
+                                    </div>
+                                    <div
+                                        class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-900 text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 border border-slate-700">
+                                        40% Full</div>
+                                </div>
+                                <!-- Rack 3 (Warning) -->
+                                <div class="w-12 bg-slate-800 rounded-t relative group flex flex-col justify-end">
+                                    <div
+                                        class="w-full h-[95%] bg-red-900/50 border-t border-red-500 mx-auto relative cursor-pointer hover:bg-red-800 transition-colors animate-pulse">
+                                    </div>
+                                    <div
+                                        class="absolute -bottom-6 w-full text-center text-xs text-slate-500 font-bold text-red-400">
+                                        Rack C</div>
+                                    <div
+                                        class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-900 text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 border border-slate-700 text-red-400">
+                                        95% (Overload)</div>
+                                </div>
+                                <!-- Rack 4 -->
+                                <div class="w-12 bg-slate-800 rounded-t relative group flex flex-col justify-end">
+                                    <div
+                                        class="w-full h-[20%] bg-slate-700/50 border-t border-slate-500 mx-auto relative cursor-pointer hover:bg-slate-600 transition-colors">
+                                    </div>
+                                    <div class="absolute -bottom-6 w-full text-center text-xs text-slate-500">Rack D
+                                    </div>
+                                </div>
+                                <!-- Rack 5 -->
+                                <div class="w-12 bg-slate-800 rounded-t relative group flex flex-col justify-end">
+                                    <div
+                                        class="w-full h-[60%] bg-purple-900/50 border-t border-purple-500 mx-auto relative cursor-pointer hover:bg-purple-800 transition-colors">
+                                    </div>
+                                    <div class="absolute -bottom-6 w-full text-center text-xs text-slate-500">Rack E
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SCREEN: SETTINGS -->
+                <!-- SCREEN: SETTINGS (Reverted to Tabs + FIFO Update) -->
+                <div id="screen-settings" class="hidden space-y-6 animate-fade-in pb-10">
+                    <!-- Header Section with Save Button -->
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h2 class="text-2xl font-bold mb-1 text-[#CCD6F6]">Configuration</h2>
+                            <p class="text-sm text-[#8892B0]">Hệ thống & Cài đặt định mức</p>
+                        </div>
+                        <button
+                            class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded shadow-lg flex items-center transition-transform transform active:scale-95">
+                            <i data-lucide="save" class="w-4 h-4 mr-2"></i> LƯU THAY ĐỔI
+                        </button>
+                    </div>
+
+                    <!-- Settings Tabs -->
+                    <div class="flex space-x-8 border-b border-slate-700">
+                        <button onclick="app.switchSettingsTab('alert')" id="tab-btn-alert"
+                            class="pb-3 text-sm font-bold text-[#57CBCC] border-b-2 border-[#57CBCC] transition-colors flex items-center">
+                            <i data-lucide="bell" class="w-4 h-4 mr-2"></i> Cảnh báo FEFO
+                        </button>
+                        <button onclick="app.switchSettingsTab('energy')" id="tab-btn-energy"
+                            class="pb-3 text-sm font-medium text-slate-400 hover:text-white transition-colors flex items-center">
+                            <i data-lucide="zap" class="w-4 h-4 mr-2"></i> Định mức Năng lượng
+                        </button>
+                        <button onclick="app.switchSettingsTab('users')" id="tab-btn-users"
+                            class="pb-3 text-sm font-medium text-slate-400 hover:text-white transition-colors flex items-center">
+                            <i data-lucide="users" class="w-4 h-4 mr-2"></i> Quản lý Nhân sự
+                        </button>
+                    </div>
+
+                    <!-- Tab Content -->
+                    <div id="settings-content" class="min-h-[400px]">
+
+                        <!-- TAB: ALERT RULES (FEFO & FIFO) -->
+                        <div id="tab-alert" class="space-y-6 animate-fade-in">
+                            <!-- FEFO Section -->
+                            <div class="bg-[#112240] rounded-lg p-6 border border-slate-800">
+                                <h3 class="text-base font-bold text-white mb-4 flex items-center">
+                                    <span class="w-2 h-6 bg-red-500 rounded-sm mr-3"></span>
+                                    Cấu hình Chiến lược FEFO (Hết hạn trước - Xuất trước)
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="bg-slate-900/50 p-4 rounded border border-slate-700">
+                                        <label class="block text-sm text-slate-400 mb-2">Cảnh báo ĐỎ (Danger) khi hạn sử
+                                            dụng còn dưới:</label>
+                                        <div class="flex items-center">
+                                            <input type="number" value="30"
+                                                class="w-24 bg-slate-800 border border-slate-600 rounded p-2 text-center text-white font-bold">
+                                            <span class="ml-3 text-slate-400">ngày</span>
+                                        </div>
+                                    </div>
+                                    <div class="bg-slate-900/50 p-4 rounded border border-slate-700">
+                                        <label class="block text-sm text-slate-400 mb-2">Cảnh báo VÀNG (Warning) khi hạn
+                                            sử dụng còn dưới:</label>
+                                        <div class="flex items-center">
+                                            <input type="number" value="60"
+                                                class="w-24 bg-slate-800 border border-slate-600 rounded p-2 text-center text-white font-bold">
+                                            <span class="ml-3 text-slate-400">ngày</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- FIFO Section (NEW) -->
+                            <div class="bg-[#112240] rounded-lg p-6 border border-slate-800">
+                                <h3 class="text-base font-bold text-white mb-4 flex items-center">
+                                    <span class="w-2 h-6 bg-blue-500 rounded-sm mr-3"></span>
+                                    Cấu hình Chiến lược FIFO (Nhập trước - Xuất trước)
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="bg-slate-900/50 p-4 rounded border border-slate-700">
+                                        <label class="block text-sm text-slate-400 mb-2">Cảnh báo Hàng tồn đọng (Aging
+                                            Stock) sau:</label>
+                                        <div class="flex items-center">
+                                            <input type="number" value="180"
+                                                class="w-24 bg-slate-800 border border-slate-600 rounded p-2 text-center text-white font-bold">
+                                            <span class="ml-3 text-slate-400">ngày lưu kho</span>
+                                        </div>
+                                    </div>
+                                    <!-- Location Config for FIFO -->
+                                    <div class="bg-slate-900/50 p-4 rounded border border-slate-700">
+                                        <label class="block text-sm text-slate-400 mb-2">Vị trí Ưu tiên (Storage
+                                            Location):</label>
+                                        <div class="space-y-2">
+                                            <div
+                                                class="flex items-center justify-between p-2 bg-slate-800 rounded border border-slate-600">
+                                                <span class="text-sm text-white">Zone B (Normal)</span>
+                                                <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                                            </div>
+                                            <div
+                                                class="flex items-center justify-between p-2 bg-slate-800 rounded border border-slate-600">
+                                                <span class="text-sm text-white">Zone C (Bulk)</span>
+                                                <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                                            </div>
+                                            <p class="text-[10px] text-slate-500 italic mt-1">Hệ thống sẽ tự động gán vị
+                                                trí này cho hàng hóa FIFO mới.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB: ENERGY (Matches Design) -->
+                        <div id="tab-energy" class="hidden space-y-6 animate-fade-in">
+                            <div class="bg-[#112240] rounded-lg p-6 border border-slate-800">
+                                <h3 class="text-base font-bold text-white mb-6 flex items-center">
+                                    <span class="w-2 h-6 bg-green-500 rounded-sm mr-3"></span> Thiết lập Định mức Năng
+                                    lượng
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div>
+                                        <label class="block text-sm text-slate-400 mb-2">Giá điện hiện tại
+                                            (VNĐ/kWh)</label>
+                                        <input type="number" value="2500"
+                                            class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-white focus:border-green-500 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-slate-400 mb-2">Quota Tiêu thụ Tháng
+                                            (kWh)</label>
+                                        <input type="number" value="1000"
+                                            class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-white focus:border-green-500 outline-none">
+                                    </div>
+                                </div>
+                                <div
+                                    class="mt-6 p-4 bg-green-900/20 rounded border border-green-500/20 text-sm text-green-300">
+                                    <i data-lucide="info" class="w-4 h-4 text-green-500 inline mr-1"></i>
+                                    Các chỉ số này sẽ ảnh hưởng trực tiếp đến việc tính toán ROI và KPI Cắt giảm khí
+                                    thải tại trang Green Monitor.
+                                </div>
+                                <div class="mt-6 flex justify-end">
+                                    <button
+                                        class="px-6 py-2 bg-green-600 text-white rounded font-bold hover:bg-green-700">Cập
+                                        nhật</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB: USERS (Updated Table) -->
+                        <div id="tab-users" class="hidden animate-fade-in">
+                            <div class="bg-[#112240] rounded-lg border border-slate-800 overflow-hidden">
+                                <div
+                                    class="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-[#0d1b33]">
+                                    <h3 class="text-base font-bold text-white">Danh sách nhân sự & Phân quyền</h3>
+                                    <button onclick="app.openModal('modal-user')"
+                                        class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded text-sm font-bold flex items-center shadow-lg transition-transform transform active:scale-95">
+                                        <i data-lucide="user-plus" class="w-4 h-4 mr-2"></i> Thêm nhân sự mới
+                                    </button>
+                                </div>
+                                <table class="w-full text-left text-sm">
+                                    <thead class="bg-slate-900 text-xs uppercase text-slate-400">
+                                        <tr>
+                                            <th class="px-6 py-4">Họ tên</th>
+                                            <th class="px-6 py-4">Email</th>
+                                            <th class="px-6 py-4">Vai trò</th>
+                                            <th class="px-6 py-4">Trạng thái</th>
+                                            <th class="px-6 py-4 text-right">Tùy chọn</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="user-table-body" class="divide-y divide-slate-800 text-slate-300">
+                                        <tr class="hover:bg-slate-800/50 transition-colors group">
+                                            <td class="px-6 py-4 font-bold text-white">Nguyễn Văn A</td>
+                                            <td class="px-6 py-4">vana@smarte.vn</td>
+                                            <td class="px-6 py-4"><span
+                                                    class="px-2 py-1 bg-blue-900/40 text-blue-300 border border-blue-500/30 rounded text-xs">Manager</span>
+                                            </td>
+                                            <td class="px-6 py-4"><span
+                                                    class="flex items-center text-green-400 text-xs">
+                                                    <div class="w-2 h-2 rounded-full bg-green-500 mr-2"></div> Active
+                                                </span></td>
+                                            <td
+                                                class="px-6 py-4 text-right opacity-50 group-hover:opacity-100 transition-opacity">
+                                                <button class="hover:text-blue-400"><i data-lucide="edit"
+                                                        class="w-4 h-4"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-800/50 transition-colors group">
+                                            <td class="px-6 py-4 font-bold text-white">Trần Thị B</td>
+                                            <td class="px-6 py-4">btran@smarte.vn</td>
+                                            <td class="px-6 py-4"><span
+                                                    class="px-2 py-1 bg-slate-700 text-slate-300 border border-slate-600 rounded text-xs">Staff</span>
+                                            </td>
+                                            <td class="px-6 py-4"><span
+                                                    class="flex items-center text-green-400 text-xs">
+                                                    <div class="w-2 h-2 rounded-full bg-green-500 mr-2"></div> Active
+                                                </span></td>
+                                            <td
+                                                class="px-6 py-4 text-right opacity-50 group-hover:opacity-100 transition-opacity">
+                                                <button class="hover:text-blue-400"><i data-lucide="edit"
+                                                        class="w-4 h-4"></i></button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+        </div>
+
+        </main>
+
+        <!-- MODALS WRAPPER -->
+        <!-- 1. Modal Inbound -->
+        <div id="modal-inbound"
+            class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm animate-fade-in">
+            <div class="bg-[#112240] w-full max-w-lg rounded-xl border border-slate-700 shadow-2xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-[#0d1b33]">
+                    <h3 class="text-lg font-bold text-white">Tạo Lệnh Nhập Kho (Inbound)</h3>
+                    <button onclick="app.closeModal('modal-inbound')" class="text-slate-400 hover:text-white"><i
+                            data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+
+                <!-- TABS HEADERS -->
+                <div class="flex border-b border-slate-700 bg-[#0d1b33] px-6">
+                    <button onclick="app.switchInboundTab('manual')" id="tab-inbound-manual"
+                        class="pb-3 pt-4 px-4 text-blue-400 font-bold border-b-2 border-blue-400 transition-colors text-sm">
+                        Nhập Thủ Công
+                    </button>
+                    <button onclick="app.switchInboundTab('excel')" id="tab-inbound-excel"
+                        class="pb-3 pt-4 px-4 text-slate-400 font-medium hover:text-white transition-colors text-sm">
+                        Nhập từ Excel (Bulk)
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+
+                    <!-- TAB CONTENT: MANUAL -->
+                    <div id="inbound-manual" class="space-y-4 animate-fade-in">
+                        <!-- Added Strategy & Dynamic Fields -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-400 mb-1">Mã sản phẩm (SKU)</label>
+                                <div class="relative">
+                                    <i data-lucide="scan-barcode"
+                                        class="absolute left-3 top-2.5 text-slate-500 w-4 h-4"></i>
+                                    <input type="text" placeholder="VD: VNM-MILK-01"
+                                        oninput="app.checkInboundSKU(this.value)"
+                                        class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-white focus:outline-none focus:border-blue-500">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-400 mb-1">Chiến lược
+                                    (Strategy)</label>
+                                <select id="modal-sku-strategy" onchange="app.toggleStrategyFields()"
+                                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500">
+                                    <option value="FEFO">FEFO (Hết hạn trước - Xuất trước)</option>
+                                    <option value="FIFO">FIFO (Nhập trước - Xuất trước)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-400 mb-1">Tên sản phẩm</label>
+                            <input type="text" placeholder="VD: Sữa tươi Vinamilk 100%"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-400 mb-1">Số lượng nhập</label>
+                                <input type="number" placeholder="0"
+                                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-400 mb-1">Đơn vị tính</label>
+                                <select
+                                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500">
+                                    <option>Thùng (Carton)</option>
+                                    <option>Cái (Unit)</option>
+                                    <option>Pallet</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Thresholds -->
+                        <div id="field-fefo-config" class="space-y-4">
+                            <!-- Smart Put-Away Suggestion (Hidden by default) -->
+                            <div id="smart-putaway-suggestion"
+                                class="hidden mt-4 bg-blue-900/20 border border-blue-500/50 rounded-lg p-4 animate-fade-in">
+                                <div class="flex items-start">
+                                    <div class="p-2 bg-blue-500/20 rounded mr-3">
+                                        <i data-lucide="sparkles" class="w-5 h-5 text-blue-400"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-white mb-1">Gợi ý từ AI (Smart Put-away)</h4>
+                                        <p class="text-xs text-slate-300 mb-2" id="smart-suggestion-text">
+                                            Sản phẩm này thuộc nhóm <span class="font-bold text-[#57CBCC]">Hạng A (Bán
+                                                chạy)</span>.
+                                        </p>
+                                        <div class="flex items-center gap-3">
+                                            <div
+                                                class="bg-[#0A192F] px-3 py-1.5 rounded border border-slate-600 text-[#57CBCC] font-mono font-bold text-sm">
+                                                <i data-lucide="map-pin" class="w-3 h-3 inline mr-1"></i> <span
+                                                    id="smart-location-code">A-01-02</span>
+                                            </div>
+                                            <span class="text-[10px] text-slate-500 italic" id="smart-reason">Lý do: Gần
+                                                cửa
+                                                xuất hàng</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 mt-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-blue-400 uppercase mb-1">Vị trí lưu kho
+                                        (AI Suggestion)</label>
+                                    <div
+                                        class="p-3 bg-blue-900/20 border border-blue-500/30 rounded text-sm text-blue-200 mb-2 flex items-center">
+                                        <i data-lucide="sparkles" class="w-4 h-4 mr-2"></i>
+                                        Gợi ý: Kệ A-02 (Khu vực mát) - Còn trống 50 slot
+                                    </div>
+                                    <input type="text" value="A-02-01"
+                                        class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB CONTENT: EXCEL IMPORT -->
+                    <div id="inbound-excel" class="hidden space-y-6 animate-fade-in">
+                        <!-- Area 1: Download Template -->
+                        <div
+                            class="flex items-center justify-between bg-slate-800/50 p-4 rounded border border-slate-700">
+                            <div class="flex items-center space-x-3">
+                                <div
+                                    class="w-10 h-10 bg-green-900/30 rounded flex items-center justify-center text-green-500">
+                                    <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-slate-300">Chưa có mẫu chuẩn?</p>
+                                    <p class="text-xs text-slate-500">Tải file mẫu nhập kho chuẩn tại đây.</p>
+                                </div>
+                            </div>
+                            <button
+                                class="px-3 py-1.5 text-xs font-bold text-green-400 border border-green-500/30 rounded hover:bg-green-900/20 transition-colors">
+                                Download Template.xlsx
+                            </button>
+                        </div>
+
+                        <!-- Area 2: Drag & Drop Zone -->
+                        <div class="border-2 border-dashed border-slate-600 rounded-lg p-8 text-center hover:border-blue-500 hover:bg-blue-900/10 transition-all cursor-pointer group"
+                            onclick="app.triggerFileUpload()">
+                            <i data-lucide="upload-cloud"
+                                class="w-12 h-12 mx-auto text-slate-500 group-hover:text-blue-400 mb-3 transition-colors"></i>
+                            <h4 class="text-sm font-bold text-slate-300">Kéo thả file .xlsx hoặc bấm để chọn</h4>
+                            <p class="text-xs text-slate-500 mt-1">Hỗ trợ nhập 500-1000 mã hàng</p>
+                            <input type="file" id="excel-upload-input" class="hidden" accept=".xlsx, .xls, .csv"
+                                onchange="app.handleExcelUpload(this)">
+                        </div>
+
+                        <!-- Area 3: Preview & Validate (Hidden by default) -->
+                        <div id="excel-preview-area" class="hidden">
+                            <h4 class="text-sm font-bold text-white mb-2 flex justify-between items-center">
+                                <span>Xem trước (5 dòng đầu)</span>
+                                <span class="text-xs font-normal text-slate-400">Total: <span id="excel-total-rows"
+                                        class="text-white font-mono">0</span> items</span>
+                            </h4>
+                            <div class="overflow-x-auto border border-slate-700 rounded">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-800 text-slate-400">
+                                        <tr>
+                                            <th class="px-3 py-2">STT</th>
+                                            <th class="px-3 py-2">Mã SKU</th>
+                                            <th class="px-3 py-2">Tên Hàng</th>
+                                            <th class="px-3 py-2">SL</th>
+                                            <th class="px-3 py-2">Hạn SD</th>
+                                            <th class="px-3 py-2">Trạng thái</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="excel-preview-body"
+                                        class="divide-y divide-slate-800 text-slate-300 bg-slate-900/50">
+                                        <!-- Rows generated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Smart Suggestion Summary -->
+                            <div id="ai-allocation-msg"
+                                class="hidden mt-3 text-xs bg-blue-900/20 text-blue-300 p-3 rounded border border-blue-500/30">
+                                <i data-lucide="sparkles" class="w-3 h-3 inline mr-1"></i>
+                                <strong>AI Phân bổ:</strong> 500 hàng Hạng A -> Kệ A, 200 hàng Hạng B -> Kệ B.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FOOTER BUTTONS -->
+                <div class="px-6 py-4 bg-[#0d1b33] border-t border-slate-700 flex justify-end space-x-3">
+                    <button onclick="app.closeModal('modal-inbound')"
+                        class="px-4 py-2 text-slate-400 hover:text-white">Hủy</button>
+                    <!-- Button for Manual -->
+                    <button id="btn-inbound-manual" onclick="app.closeModal('modal-inbound')"
+                        class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded shadow-lg transition-transform active:scale-95">
+                        Lưu & In phiếu nhập
+                    </button>
+                    <!-- Button for Excel (Hidden specific default) -->
+                    <button id="btn-inbound-excel" onclick="app.processExcelImport()"
+                        class="hidden px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded shadow-lg transition-transform active:scale-95">
+                        Xác nhận & In phiếu
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Modal Barcode -->
+            <div id="modal-barcode"
+                class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm animate-fade-in">
+                <div
+                    class="bg-[#112240] w-full max-w-2xl rounded-xl border border-slate-700 shadow-2xl overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-[#0d1b33]">
+                        <h3 class="text-lg font-bold text-white">In Mã Vạch (Barcode Printing)</h3>
+                        <button onclick="app.closeModal('modal-barcode')" class="text-slate-400 hover:text-white"><i
+                                data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="p-6 grid grid-cols-2 gap-8">
+                        <!-- Config -->
+                        <div class="space-y-4">
+                            <h4 class="text-sm font-bold text-slate-400 uppercase">Cấu hình in</h4>
+                            <div>
+                                <label class="block text-xs text-slate-500 mb-1">Chọn mẫu tem</label>
+                                <select
+                                    class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white text-sm">
+                                    <option>Tem sản phẩm (Item Label)</option>
+                                    <option>Tem kệ (Shelf Label)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-500 mb-1">Số lượng bản in</label>
+                                <input type="number" value="10"
+                                    class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white text-sm">
+                            </div>
+                            <div class="pt-4">
+                                <button
+                                    class="w-full py-2 border border-slate-600 text-slate-300 rounded hover:bg-slate-800 flex justify-center items-center text-sm">
+                                    <i data-lucide="printer" class="w-4 h-4 mr-2"></i> Kết nối máy in
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Preview -->
+                        <div class="space-y-4">
+                            <h4 class="text-sm font-bold text-slate-400 uppercase">Xem trước</h4>
+                            <div class="bg-white p-4 rounded text-black shadow-lg">
+                                <div class="flex items-center space-x-2 border-b border-black pb-2 mb-2">
+                                    <div class="font-bold text-xs uppercase">SmartE-Logistics</div>
+                                </div>
+                                <div class="text-sm font-bold">Sữa tươi 100% (1L)</div>
+                                <div class="my-2">
+                                    <!-- Fake Barcode -->
+                                    <div class="h-8 bg-black w-full"
+                                        style="background: repeating-linear-gradient(90deg, black, black 2px, white 2px, white 4px);">
+                                    </div>
+                                    <div class="text-center text-[10px] font-mono mt-1">VNM-MILK-01</div>
+                                </div>
+                                <div class="flex justify-between text-[10px] font-bold">
+                                    <div>EXP: 20/12/2025</div>
+                                    <div>LOC: A-05-02</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-6 py-4 bg-[#0d1b33] border-t border-slate-700 flex justify-end space-x-3">
+                        <button onclick="app.closeModal('modal-barcode')"
+                            class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded">Tải về
+                            PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Modal User -->
+            <div id="modal-user"
+                class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm animate-fade-in">
+                <div class="bg-[#112240] w-full max-w-md rounded-xl border border-slate-700 shadow-2xl overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-[#0d1b33]">
+                        <h3 class="text-lg font-bold text-white">Thêm Nhân sự Mới</h3>
+                        <button onclick="app.closeModal('modal-user')" class="text-slate-400 hover:text-white"><i
+                                data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Họ tên</label>
+                            <input type="text" id="input-user-name"
+                                class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white mb-2">
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Email</label>
+                            <input type="email" id="input-user-email"
+                                class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-blue-400 uppercase mb-1">Gói giải pháp áp
+                                dụng (Phân tầng)</label>
+                            <select id="role-select"
+                                class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white text-sm mb-2"
+                                onchange="app.updateRoleDesc()">
+                                <option value="sme">Module SME (Quản trị kho cơ bản)</option>
+                                <option value="enterprise">Module Enterprise (Kho tự động)</option>
+                            </select>
+
+                            <div id="role-desc"
+                                class="p-3 bg-slate-800 rounded border border-slate-700 text-xs text-slate-400">
+                                <div class="font-bold text-white mb-1">Các vai trò khả dụng:</div>
+                                <ul class="list-disc pl-4 space-y-1">
+                                    <li>Nhân viên Kho (Mobile App Only)</li>
+                                    <li>Quản lý Kho (Manager)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-6 py-4 bg-[#0d1b33] border-t border-slate-700 flex justify-end space-x-3">
+                        <button onclick="app.addUser()"
+                            class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded">Cấp quyền
+                            truy cập</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Modal SKU Config (Dynamic Thresholds) -->
+            <div id="modal-sku-config"
+                class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm animate-fade-in">
+                <div class="bg-[#112240] w-full max-w-lg rounded-xl border border-slate-700 shadow-2xl overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-[#0d1b33]">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Cấu hình SKU</h3>
+                            <p id="sku-config-title" class="text-xs text-slate-400 font-mono">VNM-MILK-01</p>
+                        </div>
+                        <button onclick="app.closeModal('modal-sku-config')" class="text-slate-400 hover:text-white"><i
+                                data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+
+                    <div class="p-6 space-y-6">
+                        <!-- Config Section 1: FEFO Threshold -->
+                        <div class="bg-slate-900/50 p-4 rounded border border-slate-700">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h4 class="text-sm font-bold text-white flex items-center">
+                                        <i data-lucide="bell" class="w-4 h-4 mr-2 text-red-500"></i> Ngưỡng cảnh báo
+                                        FEFO
+                                    </h4>
+                                    <p class="text-xs text-slate-500 mt-1">Cảnh báo khi Hạn sử dụng (Exp Date) còn ít.
+                                    </p>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="text-xs text-slate-400 mr-2">Override?</span>
+                                    <!-- Switch Component -->
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="override-fefo" class="sr-only peer"
+                                            onchange="app.toggleSkuConfig('fefo')">
+                                        <div
+                                            class="w-9 h-5 bg-slate-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600">
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Input Area (Hidden by default) -->
+                            <div id="config-fefo-input" class="hidden animate-fade-in pl-4 border-l-2 border-slate-700">
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Cảnh báo ĐỎ khi HSD còn
+                                    dưới:</label>
+                                <div class="flex items-center">
+                                    <input type="number" id="input-fefo-days"
+                                        class="w-20 bg-slate-800 border border-slate-600 rounded p-1.5 text-center text-white"
+                                        placeholder="30">
+                                    <span class="ml-2 text-sm text-slate-400">ngày</span>
+                                </div>
+                                <p class="text-[10px] text-slate-500 italic mt-2">Mặc định hệ thống: 30 ngày</p>
+                            </div>
+                        </div>
+
+                        <!-- Config Section 2: Safety Stock -->
+                        <div class="bg-slate-900/50 p-4 rounded border border-slate-700">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h4 class="text-sm font-bold text-white flex items-center">
+                                        <i data-lucide="package" class="w-4 h-4 mr-2 text-blue-500"></i> Ngưỡng Tồn kho
+                                        An
+                                        toàn
+                                    </h4>
+                                    <p class="text-xs text-slate-500 mt-1">Báo nhập hàng khi số lượng giảm sâu.</p>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="text-xs text-slate-400 mr-2">Override?</span>
+                                    <!-- Switch Component -->
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="override-stock" class="sr-only peer"
+                                            onchange="app.toggleSkuConfig('stock')">
+                                        <div
+                                            class="w-9 h-5 bg-slate-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600">
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Input Area (Hidden by default) -->
+                            <div id="config-stock-input"
+                                class="hidden animate-fade-in pl-4 border-l-2 border-slate-700">
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Báo nhập khi Tồn kho
+                                    dưới:</label>
+                                <div class="flex items-center">
+                                    <input type="number" id="input-stock-qty"
+                                        class="w-20 bg-slate-800 border border-slate-600 rounded p-1.5 text-center text-white"
+                                        placeholder="100">
+                                    <span class="ml-2 text-sm text-slate-400">đơn vị</span>
+                                </div>
+                                <p class="text-[10px] text-slate-500 italic mt-2">Mặc định hệ thống: 100 đơn vị</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-6 py-4 bg-[#0d1b33] border-t border-slate-700 flex justify-end space-x-3">
+                        <button onclick="app.closeModal('modal-sku-config')"
+                            class="px-4 py-2 text-slate-400 hover:text-white text-sm">Hủy bỏ</button>
+                        <button onclick="app.saveSkuConfig()"
+                            class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded text-sm flex items-center">
+                            <i data-lucide="save" class="w-4 h-4 mr-2"></i> Lưu thiết lập
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="h-12 border-t border-slate-800 flex items-center justify-center text-xs text-slate-600">
+                SmartE-Logistics Dashboard v1.0 | Developed by Group 02 From UTE
+            </footer>
+        </div>
+    </div>
+
+    <!-- SME Feature: Internal QR Modal -->
+    <div id="modal-qr-internal"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm animate-fade-in">
+        <div class="bg-[#112240] w-full max-w-sm rounded-xl border border-slate-700 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-[#0d1b33]">
+                <h3 class="text-lg font-bold text-white flex items-center">
+                    <i data-lucide="qr-code" class="w-5 h-5 mr-2 text-[#57CBCC]"></i> Tạo QR Nội bộ
+                </h3>
+                <button onclick="app.closeModal('modal-qr-internal')" class="text-slate-400 hover:text-white"><i
+                        data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-400 mb-1">Tên hàng hóa</label>
+                    <input type="text" id="qr-name" placeholder="VD: Áo Thun Cotton"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-[#57CBCC]">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Số Lô (Batch)</label>
+                        <input type="text" id="qr-batch" placeholder="L01"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-[#57CBCC]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Ngày nhập</label>
+                        <input type="date" id="qr-date"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-[#57CBCC]">
+                    </div>
+                </div>
+
+                <!-- Generated Result -->
+                <div id="qr-result-area" class="hidden mt-4 p-4 bg-white rounded-lg flex flex-col items-center">
+                    <div class="w-32 h-32 bg-black opacity-80"
+                        style="mask-image: url('data:image/svg+xml;utf8,<svg ... ></svg>'); -webkit-mask-image: url('data:image/svg+xml;utf8,<svg ... ></svg>'); background-color: black;">
+                        <!-- Mock QR (CSS Pattern) -->
+                        <div class="w-full h-full bg-white p-1">
+                            <div
+                                class="w-full h-full border-4 border-black border-dashed flex items-center justify-center">
+                                <span class="text-black font-bold text-xs">QR CODE</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-center">
+                        <p class="text-black font-bold text-sm" id="qr-code-text">SKU-L01-201225</p>
+                        <p class="text-gray-500 text-[10px]">Internal SKU</p>
+                    </div>
+                </div>
+
+                <button onclick="app.generateQR()"
+                    class="w-full bg-[#57CBCC] hover:bg-[#45a8a9] text-[#0A192F] font-bold py-3 rounded-lg flex justify-center items-center transition-colors">
+                    <i data-lucide="zap" class="w-4 h-4 mr-2"></i> Tạo & In Tem
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SME Feature: Mobile Picking Interface (Hidden on Desktop) -->
+    <div id="mobile-picking-view" class="hidden fixed inset-0 z-[60] bg-[#0A192F] flex-col overflow-y-auto">
+        <!-- Mobile Header -->
+        <div class="bg-[#112240] p-4 flex justify-between items-center border-b border-slate-700 sticky top-0 z-10">
+            <div class="flex items-center">
+                <div class="w-8 h-8 rounded bg-[#57CBCC] flex items-center justify-center mr-3">
+                    <i data-lucide="package" class="w-5 h-5 text-[#0A192F]"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-white">Picking Mode</h2>
+                    <p class="text-xs text-[#57CBCC]">Wave #W-2025-01</p>
+                </div>
+            </div>
+            <button onclick="document.getElementById('mobile-picking-view').classList.add('hidden')"
+                class="text-slate-400 hover:text-white p-2">
+                <i data-lucide="x-circle" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <!-- Picking List (Route Optimized) -->
+        <div class="p-4 space-y-6 pb-24">
+            <!-- Step 1 -->
+            <div class="bg-blue-900/20 border border-blue-500/50 rounded-xl p-4 relative overflow-hidden transition-all duration-300"
+                id="step-1">
+                <div class="absolute top-0 right-0 bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded-bl">Bước 1
+                </div>
+                <div class="flex items-start mb-4">
+                    <div class="bg-blue-900/50 p-2 rounded mr-3 text-center min-w-[60px]">
+                        <span class="block text-[10px] text-slate-400">KỆ</span>
+                        <span class="block text-xl font-bold text-white">A-01</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-lg">Sữa tươi Vinamilk</h3>
+                        <p class="text-sm text-slate-400">Đơn #1, #3</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between bg-[#0A192F] p-3 rounded-lg border border-slate-700">
+                    <span class="text-slate-400 text-sm">Cần lấy:</span>
+                    <span class="text-2xl font-bold text-[#57CBCC]">5 <span
+                            class="text-sm text-slate-500 font-normal">hộp</span></span>
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-4 grid grid-cols-2 gap-3">
+                    <button class="bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-lg font-bold"
+                        onclick="app.skipItem(1)">Bỏ qua</button>
+                    <button
+                        class="bg-[#57CBCC] hover:bg-[#45a8a9] text-[#0A192F] py-3 rounded-lg font-bold flex justify-center items-center shadow-[0_0_15px_rgba(87,203,204,0.3)]"
+                        onclick="app.scanItem(1)">
+                        <i data-lucide="scan" class="w-5 h-5 mr-2"></i> QUÉT (Scan)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="bg-[#112240] border border-slate-700 rounded-xl p-4 opacity-70 transition-all duration-300"
+                id="step-2">
+                <div class="flex items-start mb-2">
+                    <div class="bg-slate-800 p-2 rounded mr-3 text-center min-w-[60px]">
+                        <span class="block text-[10px] text-slate-400">KỆ</span>
+                        <span class="block text-xl font-bold text-slate-300">A-02</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-300">Cafe Trung Nguyên</h3>
+                        <p class="text-sm text-slate-500">Đơn #2</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-500 text-xs">Cần lấy:</span>
+                    <span class="font-bold text-slate-300">2 gói</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Scan Indicator (Hidden by default) -->
+        <div id="scan-feedback"
+            class="fixed inset-0 z-[70] hidden flex-col items-center justify-center bg-black/80 backdrop-blur-sm pointer-events-none">
+            <div class="w-32 h-32 rounded-full border-4 flex items-center justify-center mb-4 transition-all scale-0"
+                id="scan-icon-container">
+                <i data-lucide="check" class="w-16 h-16" id="scan-icon"></i>
+            </div>
+            <p class="text-white text-xl font-bold" id="scan-text">ĐÚNG HÀNG!</p>
+        </div>
+    </div>
+
+    <script src="js/app.js?v=5"></script>
+</body>
+
+</html>

@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartE-Logistics - Kho hàng</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 4px;
+        }
+
+        .heat-cell {
+            aspect-ratio: 1;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .heat-cell:hover {
+            transform: scale(1.1);
+            z-index: 10;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .bg-heat-safe {
+            background-color: #334155;
+        }
+
+        .bg-heat-low {
+            background-color: #10b981;
+        }
+
+        .bg-heat-med {
+            background-color: #f59e0b;
+        }
+
+        .bg-heat-high {
+            background-color: #ef4444;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+    </style>
+    <script>
+        function handleLogout() {
+            window.location.href = 'landing.html';
+        }
+
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+    </script>
+</head>
+
+<body class="dashboard-body">
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>SmartE-Logistics</h1>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="green-monitor.html" class="nav-item">
+                    <i data-lucide="leaf"></i>
+                    <span>Giám sát Năng lượng</span>
+                </a>
+                <a href="cost.html" class="nav-item">
+                    <i data-lucide="calculator"></i>
+                    <span>Tối ưu Chi phí</span>
+                </a>
+                <a href="inventory.html" class="nav-item active"
+                    style="color: var(--primary-blue); background-color: rgba(37, 99, 235, 0.1);">
+                    <i data-lucide="package"></i>
+                    <span>Kho hàng</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <i data-lucide="settings"></i>
+                    <span>Cấu hình</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer p-4 border-t border-slate-700" style="border-color: var(--dash-border);">
+                <button onclick="handleLogout()" class="logout-btn btn btn-danger w-full justify-start">
+                    <i data-lucide="log-out"></i>
+                    <span>Đăng xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header Section -->
+            <div class="px-8 pt-8 pb-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-6">
+                    <div>
+                        <div class="text-sm text-blue-400 font-bold mb-1 uppercase tracking-wider">Kho Đa Năng</div>
+                        <h1 class="text-3xl font-black text-white tracking-tight">Quản lý Tồn kho</h1>
+                        <p class="text-slate-400 text-sm mt-1">Theo dõi hàng hóa, vị trí & hạn sử dụng (FEFO)</p>
+                    </div>
+                    <div class="flex gap-3 w-full md:w-auto">
+                        <button onclick="toggleModal('printModal')"
+                            class="flex-1 md:flex-none btn bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700 rounded-xl">
+                            <i data-lucide="printer" class="w-4 h-4 mr-2"></i> In mã vạch
+                        </button>
+                        <button onclick="toggleModal('importModal')"
+                            class="flex-1 md:flex-none btn bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/20 rounded-xl font-bold border-none">
+                            <i data-lucide="plus" class="w-4 h-4 mr-2"></i> Nhập kho
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search & Filters Toolbar -->
+                <div
+                    class="bg-slate-900/80 backdrop-blur-md p-1.5 rounded-2xl border border-slate-800 flex flex-col md:flex-row gap-2 shadow-lg">
+                    <div class="relative flex-1 group">
+                        <i data-lucide="search"
+                            class="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-500 w-5 h-5 group-focus-within:text-blue-400 transition-colors"></i>
+                        <input type="text" placeholder="Tìm kiếm theo SKU, Tên sản phẩm, Vị trí..."
+                            class="w-full bg-slate-900/50 text-slate-200 pl-12 pr-4 py-3 rounded-xl outline-none placeholder:text-slate-600 border border-transparent focus:border-slate-700 transition-all">
+                    </div>
+                    <div class="flex gap-2">
+                        <div class="relative min-w-[160px]">
+                            <select
+                                class="w-full h-full bg-slate-800 text-slate-300 pl-4 pr-10 py-3 rounded-xl outline-none appearance-none font-medium cursor-pointer hover:bg-slate-700 transition-colors border border-transparent focus:border-slate-700">
+                                <option>Tất cả trạng thái</option>
+                                <option class="text-red-400">🚨 Sắp hết hạn</option>
+                                <option class="text-yellow-400">⚠️ Cần lưu ý</option>
+                                <option class="text-green-400">✅ An toàn</option>
+                            </select>
+                            <i data-lucide="filter"
+                                class="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-500 w-4 h-4 pointer-events-none"></i>
+                        </div>
+                        <div class="relative min-w-[160px]">
+                            <select
+                                class="w-full h-full bg-slate-800 text-slate-300 pl-4 pr-10 py-3 rounded-xl outline-none appearance-none font-medium cursor-pointer hover:bg-slate-700 transition-colors border border-transparent focus:border-slate-700">
+                                <option>Tất cả Khu vực</option>
+                                <option>Kho Lạnh (Cold)</option>
+                                <option>Kho Mát (Cool)</option>
+                                <option>Kho Thường (Dry)</option>
+                            </select>
+                            <i data-lucide="map-pin"
+                                class="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-500 w-4 h-4 pointer-events-none"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="flex flex-col lg:flex-row gap-6 px-8 pb-8 h-[calc(100vh-240px)]">
+
+                <!-- Left: Inventory Table -->
+                <div
+                    class="w-full lg:w-3/4 flex flex-col bg-slate-900/40 backdrop-blur-sm rounded-3xl border border-slate-800/50 shadow-xl overflow-hidden">
+                    <div class="overflow-y-auto custom-scrollbar flex-1 p-2">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="sticky top-0 bg-slate-900/95 z-10 backdrop-blur">
+                                <tr
+                                    class="text-slate-500 text-[11px] uppercase font-bold tracking-widest border-b border-slate-800">
+                                    <th class="pb-4 pt-2 pl-6 w-[35%]">Sản phẩm</th>
+                                    <th class="pb-4 pt-2 w-[15%]">Vị trí</th>
+                                    <th class="pb-4 pt-2 w-[15%]">Tồn kho</th>
+                                    <th class="pb-4 pt-2 w-[20%]">Trạng thái (Date)</th>
+                                    <th class="pb-4 pt-2 pr-6 text-right w-[15%]">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/50 text-sm">
+                                <!-- Item 1 -->
+                                <tr class="group hover:bg-slate-800/40 transition-colors">
+                                    <td class="py-4 pl-6">
+                                        <div class="flex items-center gap-4">
+                                            <div
+                                                class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-500 font-bold text-xs border border-blue-500/20">
+                                                VNM
+                                            </div>
+                                            <div>
+                                                <div
+                                                    class="font-bold text-slate-200 group-hover:text-blue-400 transition-colors">
+                                                    Sữa tươi Vinamilk 100%</div>
+                                                <div class="text-slate-500 text-xs font-mono mt-0.5">SKU: VNM-01-MILK
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+                                            <span
+                                                class="text-slate-300 font-mono text-xs bg-slate-800 px-2 py-1 rounded border border-slate-700">A-05-02</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="font-bold text-white">450</div>
+                                        <div class="text-[10px] text-slate-500">Thùng</div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                                            <span class="text-red-400 font-bold text-xs">Hết hạn sớm</span>
+                                        </div>
+                                        <div class="text-slate-500 text-[10px]">Exp: 25/03/2025</div>
+                                    </td>
+                                    <td class="py-4 pr-6 text-right">
+                                        <button
+                                            class="p-2 hover:bg-slate-700 rounded-lg text-slate-400 hover:text-white transition-colors">
+                                            <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Item 2 -->
+                                <tr class="group hover:bg-slate-800/40 transition-colors">
+                                    <td class="py-4 pl-6">
+                                        <div class="flex items-center gap-4">
+                                            <div
+                                                class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-500 font-bold text-xs border border-purple-500/20">
+                                                THM
+                                            </div>
+                                            <div>
+                                                <div
+                                                    class="font-bold text-slate-200 group-hover:text-purple-400 transition-colors">
+                                                    Sữa hạt TH True Nut</div>
+                                                <div class="text-slate-500 text-xs font-mono mt-0.5">SKU: THM-01-NUT
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                            <span
+                                                class="text-slate-300 font-mono text-xs bg-slate-800 px-2 py-1 rounded border border-slate-700">B-12-01</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="font-bold text-white">1,200</div>
+                                        <div class="text-[10px] text-slate-500">Hộp</div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                            <span class="text-green-400 font-bold text-xs">An toàn</span>
+                                        </div>
+                                        <div class="text-slate-500 text-[10px]">Exp: 15/12/2025</div>
+                                    </td>
+                                    <td class="py-4 pr-6 text-right">
+                                        <button
+                                            class="p-2 hover:bg-slate-700 rounded-lg text-slate-400 hover:text-white transition-colors">
+                                            <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Item 3 -->
+                                <tr class="group hover:bg-slate-800/40 transition-colors">
+                                    <td class="py-4 pl-6">
+                                        <div class="flex items-center gap-4">
+                                            <div
+                                                class="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center text-orange-500 font-bold text-xs border border-orange-500/20">
+                                                NES
+                                            </div>
+                                            <div>
+                                                <div
+                                                    class="font-bold text-slate-200 group-hover:text-orange-400 transition-colors">
+                                                    Cà phê Nescafe Hòa tan</div>
+                                                <div class="text-slate-500 text-xs font-mono mt-0.5">SKU: NES-01-COF
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+                                            <span
+                                                class="text-slate-300 font-mono text-xs bg-slate-800 px-2 py-1 rounded border border-slate-700">C-01-05</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="font-bold text-white">800</div>
+                                        <div class="text-[10px] text-slate-500">Gói</div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span>
+                                            <span class="text-yellow-400 font-bold text-xs">Cần lưu ý</span>
+                                        </div>
+                                        <div class="text-slate-500 text-[10px]">Exp: 10/06/2025</div>
+                                    </td>
+                                    <td class="py-4 pr-6 text-right">
+                                        <button
+                                            class="p-2 hover:bg-slate-700 rounded-lg text-slate-400 hover:text-white transition-colors">
+                                            <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Item 4 -->
+                                <tr class="group hover:bg-slate-800/40 transition-colors">
+                                    <td class="py-4 pl-6">
+                                        <div class="flex items-center gap-4">
+                                            <div
+                                                class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-500 font-bold text-xs border border-blue-500/20">
+                                                VNM
+                                            </div>
+                                            <div>
+                                                <div
+                                                    class="font-bold text-slate-200 group-hover:text-blue-400 transition-colors">
+                                                    Sữa chua Nha đam</div>
+                                                <div class="text-slate-500 text-xs font-mono mt-0.5">SKU: VNM-02-YOG
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+                                            <span
+                                                class="text-slate-300 font-mono text-xs bg-slate-800 px-2 py-1 rounded border border-slate-700">A-05-03</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="font-bold text-white">200</div>
+                                        <div class="text-[10px] text-slate-500">Lốc</div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span>
+                                            <span class="text-yellow-400 font-bold text-xs">Cần lưu ý</span>
+                                        </div>
+                                        <div class="text-slate-500 text-[10px]">Exp: 10/04/2025</div>
+                                    </td>
+                                    <td class="py-4 pr-6 text-right">
+                                        <button
+                                            class="p-2 hover:bg-slate-700 rounded-lg text-slate-400 hover:text-white transition-colors">
+                                            <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right: Utilities & Heatmap -->
+                <div class="w-full lg:w-1/4 flex flex-col gap-6">
+
+                    <!-- AI Suggestion Box -->
+                    <div
+                        class="bg-gradient-to-br from-blue-900/40 to-slate-900/60 p-6 rounded-3xl border border-blue-500/20 relative overflow-hidden group">
+                        <div
+                            class="absolute -right-6 -top-6 w-24 h-24 bg-blue-500/20 rounded-full blur-2xl group-hover:bg-blue-500/30 transition-all">
+                        </div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="p-2 bg-blue-500/20 rounded-lg text-blue-400">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-sm">AI Suggestion</h3>
+                        </div>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                            Hệ thống phát hiện <span class="text-white font-bold">12 lô hàng</span> tại Zone A có nguy
+                            cơ hết hạn. Đề xuất chuyển sang khu vực Outbound ưu tiên.
+                        </p>
+                        <button
+                            class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-500/20 transition-all">
+                            Tự động tối ưu
+                        </button>
+                    </div>
+
+                    <!-- Heatmap Widget -->
+                    <div class="bg-slate-900/40 backdrop-blur-sm p-6 rounded-3xl border border-slate-800/50">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-white font-bold text-sm flex items-center gap-2">
+                                <i data-lucide="grid" class="w-4 h-4 text-slate-400"></i> Heatmap
+                            </h3>
+                            <span
+                                class="text-[10px] bg-red-500/10 text-red-500 px-2 py-1 rounded border border-red-500/10 font-bold">Zone
+                                A - Critical</span>
+                        </div>
+
+                        <div class="grid grid-cols-5 gap-2 mb-4">
+                            <!-- Cells -->
+                            <div
+                                class="aspect-square bg-slate-800 rounded-md border border-slate-700/50 hover:border-slate-500 transition-colors">
+                            </div>
+                            <div
+                                class="aspect-square bg-slate-800 rounded-md border border-slate-700/50 hover:border-slate-500 transition-colors">
+                            </div>
+                            <div
+                                class="aspect-square bg-red-500/80 rounded-md border border-red-400 shadow-[0_0_8px_rgba(239,68,68,0.6)] animate-pulse cursor-pointer">
+                            </div>
+                            <div
+                                class="aspect-square bg-slate-800 rounded-md border border-slate-700/50 hover:border-slate-500 transition-colors">
+                            </div>
+                            <div
+                                class="aspect-square bg-slate-800 rounded-md border border-slate-700/50 hover:border-slate-500 transition-colors">
+                            </div>
+
+                            <div
+                                class="aspect-square bg-slate-800 rounded-md border border-slate-700/50 hover:border-slate-500 transition-colors">
+                            </div>
+                            <div
+                                class="aspect-square bg-yellow-500/80 rounded-md border border-yellow-400 shadow-[0_0_8px_rgba(234,179,8,0.6)] cursor-pointer">
+                            </div>
+                            <div
+                                class="aspect-square bg-slate-800 rounded-md border border-slate-700/50 hover:border-slate-500 transition-colors">
+                            </div>
+                            <div
+                                class="aspect-square bg-slate-800 rounded-md border border-slate-700/50 hover:border-slate-500 transition-colors">
+                            </div>
+                            <div
+                                class="aspect-square bg-slate-800 rounded-md border border-slate-700/50 hover:border-slate-500 transition-colors">
+                            </div>
+
+                            <div
+                                class="aspect-square bg-slate-800 rounded-md border border-slate-700/50 hover:border-slate-500 transition-colors">
+                            </div>
+                            <div
+                                class="aspect-square bg-slate-800 rounded-md border border-slate-700/50 hover:border-slate-500 transition-colors">
+                            </div>
+                            <div
+                                class="aspect-square bg-slate-800 rounded-md border border-slate-700/50 hover:border-slate-500 transition-colors">
+                            </div>
+                            <div
+                                class="aspect-square bg-green-500/80 rounded-md border border-green-400 shadow-[0_0_8px_rgba(34,197,94,0.6)] cursor-pointer">
+                            </div>
+                            <div
+                                class="aspect-square bg-slate-800 rounded-md border border-slate-700/50 hover:border-slate-500 transition-colors">
+                            </div>
+                        </div>
+
+                        <div
+                            class="flex justify-between items-center text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                            <span>Inbound</span>
+                            <span>Outbound</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 1. Modal: Nhập Kho Mới (Inbound Order) -->
+    <div id="importModal" class="modal-overlay hidden">
+        <div class="bg-slate-800 p-6 rounded-xl shadow-2xl w-full max-w-lg border border-slate-700 animate-fade-in">
+            <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
+                <h3 class="text-xl font-bold text-white">Tạo Lệnh Nhập Kho</h3>
+                <button onclick="toggleModal('importModal')" class="text-slate-400 hover:text-white"><i
+                        data-lucide="x"></i></button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div class="col-span-2">
+                    <label class="block text-secondary text-xs font-bold mb-2 uppercase">Sản phẩm / SKU</label>
+                    <select
+                        class="w-full bg-slate-900 border border-slate-600 text-white p-3 rounded outline-none cursor-pointer">
+                        <option>Chọn sản phẩm...</option>
+                        <option>VNM-01 - Sữa tươi Vinamilk</option>
+                        <option>LOG-M3 - Chuột Logitech</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-secondary text-xs font-bold mb-2 uppercase">Số lượng</label>
+                    <input type="number" value="100"
+                        class="w-full bg-slate-900 border border-slate-600 text-white p-3 rounded outline-none">
+                </div>
+                <div>
+                    <label class="block text-secondary text-xs font-bold mb-2 uppercase">Đơn vị</label>
+                    <select
+                        class="w-full bg-slate-900 border border-slate-600 text-white p-3 rounded outline-none cursor-pointer">
+                        <option>Thùng</option>
+                        <option>Hộp</option>
+                        <option>Pallet</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label class="block text-secondary text-xs font-bold mb-2 uppercase">Ngày sản xuất</label>
+                    <input type="date"
+                        class="w-full bg-slate-900 border border-slate-600 text-white p-3 rounded outline-none">
+                </div>
+                <div>
+                    <label class="block text-secondary text-xs font-bold mb-2 uppercase">Hạn sử dụng <span
+                            class="text-red-500">*</span></label>
+                    <input type="date"
+                        class="w-full bg-slate-900 border border-slate-600 text-white p-3 rounded outline-none">
+                </div>
+            </div>
+
+            <div class="p-4 bg-blue-900/20 border border-blue-500/30 rounded-lg flex items-start gap-3 mb-6">
+                <i data-lucide="sparkles" class="text-blue-400 w-5 h-5 flex-shrink-0 mt-0.5"></i>
+                <div>
+                    <span class="text-sm font-bold text-blue-400">AI Suggestion</span>
+                    <p class="text-xs text-slate-300 mt-1">Gợi ý vị trí: <strong class="text-white">Kệ A-02</strong>
+                        (Còn trống 50 slot)</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <button onclick="toggleModal('importModal')"
+                    class="flex-1 btn bg-slate-700 text-white hover:bg-slate-600 font-bold">Hủy bỏ</button>
+                <button onclick="toggleModal('importModal')" class="flex-1 btn btn-primary font-bold">Lưu & In
+                    phiếu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Modal: In Mã Vạch (Barcode Printing) -->
+    <div id="printModal" class="modal-overlay hidden">
+        <div
+            class="bg-slate-800 p-0 rounded-xl shadow-2xl w-full max-w-2xl border border-slate-700 animate-fade-in overflow-hidden flex">
+            <!-- Left: Config -->
+            <div class="w-1/2 p-6 border-r border-slate-700">
+                <h3 class="text-lg font-bold text-white mb-6">Cấu hình in</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-secondary text-xs font-bold mb-2 uppercase">Chọn mẫu tem</label>
+                        <div class="flex gap-2">
+                            <button
+                                class="flex-1 py-2 px-3 rounded border border-blue-500 bg-blue-500/20 text-blue-400 text-xs font-bold">Tem
+                                sản phẩm</button>
+                            <button
+                                class="flex-1 py-2 px-3 rounded border border-slate-600 hover:bg-slate-700 text-slate-400 text-xs font-bold">Tem
+                                kệ</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-secondary text-xs font-bold mb-2 uppercase">Số lượng bản in</label>
+                        <input type="number" value="10"
+                            class="w-full bg-slate-900 border border-slate-600 text-white p-3 rounded outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-secondary text-xs font-bold mb-2 uppercase">Máy in</label>
+                        <select
+                            class="w-full bg-slate-900 border border-slate-600 text-white p-3 rounded outline-none cursor-pointer">
+                            <option>Canon LBP 2900 (Mặc định)</option>
+                            <option>Zebra ZT411</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Preview -->
+            <div class="w-1/2 p-6 bg-slate-900 flex flex-col items-center justify-center relative">
+                <button onclick="toggleModal('printModal')"
+                    class="absolute top-4 right-4 text-slate-500 hover:text-white"><i data-lucide="x"></i></button>
+                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6">Xem trước (Preview)</h3>
+
+                <div class="bg-white p-4 rounded shadow-lg w-48 rotate-0 transition-transform hover:scale-105">
+                    <div class="flex justify-between items-center border-b border-black pb-2 mb-2">
+                        <span class="font-bold text-black text-xs">SmartE</span>
+                        <span class="font-bold text-black text-xs">KHO A</span>
+                    </div>
+                    <div class="text-black font-bold text-sm leading-tight mb-2">Sữa tươi Vinamilk<br>100% (Thùng)</div>
+                    <!-- Barcode -->
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/UPC-A-036000291452.svg/1200px-UPC-A-036000291452.svg.png"
+                        class="w-full h-8 object-cover opacity-80 mb-1 grayscale">
+                    <div class="text-black text-[10px] font-mono text-center mb-2">893500123456</div>
+                    <div class="flex justify-between text-[10px] font-bold text-black border-t border-black pt-1">
+                        <span>EXP: 20/12/25</span>
+                        <span>LOC: A-02</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 w-full mt-8">
+                    <button
+                        class="flex-1 btn bg-slate-800 border border-slate-600 text-white text-xs hover:bg-slate-700">Tải
+                        PDF</button>
+                    <button class="flex-1 btn btn-primary text-xs">In ngay</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Modal: Cấu hình SKU (Config Modal) -->
+    <div id="configModal" class="modal-overlay hidden">
+        <div class="bg-slate-800 p-6 rounded-xl shadow-2xl w-full max-w-md border border-slate-700 animate-fade-in">
+            <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
+                <h3 class="text-xl font-bold text-white">Cấu hình SKU</h3>
+                <button onclick="toggleModal('configModal')" class="text-slate-400 hover:text-white"><i
+                        data-lucide="x"></i></button>
+            </div>
+
+            <div class="mb-4">
+                <div class="text-sm text-slate-400 mb-1">Sản phẩm đang chọn:</div>
+                <div class="text-lg font-bold text-white">Sữa tươi Vinamilk 100%</div>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Strategy -->
+                <div>
+                    <label class="block text-secondary text-xs font-bold mb-2 uppercase">Chiến lược xuất kho (Picking
+                        Strategy)</label>
+                    <select
+                        class="w-full bg-slate-900 border border-slate-600 text-white p-3 rounded outline-none cursor-pointer">
+                        <option value="FEFO">FEFO (Hết hạn trước - Xuất trước)</option>
+                        <option value="FIFO">FIFO (Nhập trước - Xuất trước)</option>
+                        <option value="LIFO">LIFO (Nhập sau - Xuất trước)</option>
+                    </select>
+                    <p class="text-xs text-slate-500 mt-2 italic">* FEFO bắt buộc nhập Date khi nhập kho</p>
+                </div>
+
+                <!-- Warning Threshold -->
+                <div class="bg-slate-700/30 p-4 rounded-lg border border-slate-700">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-bold text-white">Sử dụng cấu hình riêng?</span>
+                        <div class="w-10 h-5 bg-blue-600 rounded-full relative cursor-pointer">
+                            <div class="absolute right-1 top-1 w-3 h-3 bg-white rounded-full"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-secondary text-xs font-bold mb-2 uppercase">Cảnh báo ĐỎ trước
+                            (ngày)</label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" value="10"
+                                class="w-20 bg-slate-900 border border-slate-600 text-white p-2 rounded outline-none text-center font-bold">
+                            <span class="text-sm text-slate-400">ngày (Trước khi hết hạn)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Safety Stock -->
+                <div class="bg-slate-700/30 p-4 rounded-lg border border-slate-700">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-bold text-white">Sử dụng cấu hình riêng? (Tồn kho an toàn)</span>
+                        <div class="w-10 h-5 bg-slate-600 rounded-full relative cursor-pointer">
+                            <div class="absolute left-1 top-1 w-3 h-3 bg-white rounded-full"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 pt-2">
+                    <button onclick="toggleModal('configModal')"
+                        class="flex-1 btn bg-slate-700 text-white hover:bg-slate-600 font-bold">Đóng</button>
+                    <button onclick="toggleModal('configModal')" class="flex-1 btn btn-primary font-bold">Lưu thay
+                        đổi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
